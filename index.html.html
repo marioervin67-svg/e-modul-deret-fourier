@@ -1,0 +1,1893 @@
+<!DOCTYPE html>
+
+<html class="scroll-smooth" lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>E-Modul Interaktif Deret Fourier | S-1 Pendidikan Fisika UNIMED</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<!-- KaTeX CSS & JS for Crisp Math Rendering -->
+<link href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" rel="stylesheet"/>
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<!-- Lucide Icons -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#071124',
+              900: '#0B1933',
+              800: '#13274D',
+              700: '#1D3B73',
+            },
+            unimed: {
+              green: '#0F766E',
+              gold: '#D97706',
+              amber: '#F59E0B',
+            }
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #1E293B;
+    }
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.5rem 0;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+    }
+    /* Custom Range Slider */
+    input[type=range] {
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #0284C7;
+      cursor: pointer;
+      margin-top: -6px;
+      box-shadow: 0 2px 5px rgba(2, 132, 199, 0.4);
+      border: 2px solid #FFFFFF;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%;
+      height: 6px;
+      cursor: pointer;
+      background: #E2E8F0;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-200 selection:text-navy-900">
+<!-- Mobile Overlay -->
+<div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+<!-- App Container -->
+<div class="min-h-screen flex flex-col lg:flex-row">
+<!-- SIDEBAR NAVIGATION -->
+<aside class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-navy-900 text-slate-100 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-2xl" id="sidebar">
+<!-- Brand Header -->
+<div class="p-5 border-b border-navy-800 flex items-center justify-between">
+<div class="flex items-center gap-3">
+<!-- Custom UNIMED-inspired Physics Emblem SVG -->
+<div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 p-0.5 shadow-lg shrink-0">
+<div class="w-full h-full bg-navy-950 rounded-[10px] flex items-center justify-center">
+<svg class="w-6 h-6 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24">
+<path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 5-6 7.5 0" stroke-linecap="round"></path>
+<circle class="text-sky-400" cx="12" cy="12" fill="currentColor" r="2.5"></circle>
+</svg>
+</div>
+</div>
+<div>
+<span class="text-[10px] font-bold tracking-wider uppercase text-amber-400 block">FMIPA UNIMED • 2026</span>
+<h1 class="font-bold text-sm leading-tight text-white">E-Modul Deret Fourier</h1>
+</div>
+</div>
+<button class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-navy-800" onclick="toggleSidebar()">
+<i class="w-5 h-5" data-lucide="x"></i>
+</button>
+</div>
+<!-- Progress Bar -->
+<div class="px-5 py-3.5 bg-navy-950/60 border-b border-navy-800">
+<div class="flex items-center justify-between text-xs mb-1.5">
+<span class="text-slate-400 font-medium">Progres Belajar</span>
+<span class="text-sky-400 font-bold" id="progressText">14% (1/7)</span>
+</div>
+<div class="w-full h-2 bg-navy-800 rounded-full overflow-hidden">
+<div class="h-full bg-gradient-to-r from-sky-400 to-amber-400 rounded-full transition-all duration-500" id="progressBar" style="width: 17%"></div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 overflow-y-auto p-3 space-y-1.5" id="navMenu">
+<button class="nav-btn w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all bg-sky-600/20 text-white border border-sky-500/30" data-section="beranda" onclick="navigateTo('beranda')">
+<div class="mt-0.5 p-1.5 rounded-lg bg-sky-500/20 text-sky-400 shrink-0">
+<i class="w-4 h-4" data-lucide="book-open"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-xs font-semibold text-sky-300">Pendahuluan</div>
+<div class="text-sm font-medium truncate">Sampul, Peta Konsep &amp; Prasyarat</div>
+</div>
+<i class="w-4 h-4 text-emerald-400 shrink-0 mt-1 check-icon" data-lucide="check-circle-2"></i>
+</button>
+<button class="nav-btn w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all text-slate-300 hover:bg-navy-800/70 hover:text-white border border-transparent" data-section="kb1" onclick="navigateTo('kb1')">
+<div class="mt-0.5 p-1.5 rounded-lg bg-navy-800 text-slate-400 shrink-0">
+<i class="w-4 h-4" data-lucide="repeat"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-xs font-semibold text-amber-400">Kegiatan Belajar 1</div>
+<div class="text-sm font-medium leading-snug">Fungsi Periodik, Periode (2l) &amp; Sifat Simetri</div>
+</div>
+<i class="w-4 h-4 text-slate-600 shrink-0 mt-1 check-icon" data-lucide="circle"></i>
+</button>
+<button class="nav-btn w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all text-slate-300 hover:bg-navy-800/70 hover:text-white border border-transparent" data-section="kb2" onclick="navigateTo('kb2')">
+<div class="mt-0.5 p-1.5 rounded-lg bg-navy-800 text-slate-400 shrink-0">
+<i class="w-4 h-4" data-lucide="sigma"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-xs font-semibold text-amber-400">Kegiatan Belajar 2</div>
+<div class="text-sm font-medium leading-snug">Koefisien Fourier &amp; Strategi Integral</div>
+</div>
+<i class="w-4 h-4 text-slate-600 shrink-0 mt-1 check-icon" data-lucide="circle"></i>
+</button>
+<button class="nav-btn w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all text-slate-300 hover:bg-navy-800/70 hover:text-white border border-transparent" data-section="kb3" onclick="navigateTo('kb3')">
+<div class="mt-0.5 p-1.5 rounded-lg bg-navy-800 text-slate-400 shrink-0">
+<i class="w-4 h-4" data-lucide="scissors"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-xs font-semibold text-amber-400">Kegiatan Belajar 3</div>
+<div class="text-sm font-medium leading-snug">Ekspansi Setengah Jangkauan &amp; Ortogonalitas</div>
+</div>
+<i class="w-4 h-4 text-slate-600 shrink-0 mt-1 check-icon" data-lucide="circle"></i>
+</button>
+<button class="nav-btn w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all text-slate-300 hover:bg-navy-800/70 hover:text-white border border-transparent" data-section="kb4" onclick="navigateTo('kb4')">
+<div class="mt-0.5 p-1.5 rounded-lg bg-navy-800 text-slate-400 shrink-0">
+<i class="w-4 h-4" data-lucide="activity"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-xs font-semibold text-amber-400">Kegiatan Belajar 4</div>
+<div class="text-sm font-medium leading-snug">Lab Visualisasi Jumlah Parsial $S_N(x)$</div>
+</div>
+<i class="w-4 h-4 text-slate-600 shrink-0 mt-1 check-icon" data-lucide="circle"></i>
+</button>
+<button class="nav-btn w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all text-slate-300 hover:bg-navy-800/70 hover:text-white border border-transparent" data-section="evaluasi" onclick="navigateTo('evaluasi')">
+<div class="mt-0.5 p-1.5 rounded-lg bg-navy-800 text-slate-400 shrink-0">
+<i class="w-4 h-4" data-lucide="award"></i>
+</div>
+<div class="flex-1 min-w-0">
+<div class="text-xs font-semibold text-emerald-400">Evaluasi &amp; Latihan</div>
+<div class="text-sm font-medium leading-snug">Kuis Interaktif &amp; Latihan Mandiri</div>
+</div>
+<i class="w-4 h-4 text-slate-600 shrink-0 mt-1 check-icon" data-lucide="circle"></i>
+</button>
+</nav>
+<button class="nav-btn w-full flex items-start gap-3 p-3 rounded-xl text-left transition-all text-slate-300 hover:bg-navy-800/70 hover:text-white border border-transparent" data-section="referensi" onclick="navigateTo('referensi')">
+<div class="mt-0.5 p-1.5 rounded-lg bg-navy-800 text-slate-400 shrink-0"><i class="w-4 h-4" data-lucide="library"></i></div>
+<div class="flex-1 min-w-0"><div class="text-xs font-semibold text-emerald-400">Referensi</div><div class="text-sm font-medium leading-snug">Daftar Pustaka</div></div>
+<i class="w-4 h-4 text-slate-600 shrink-0 mt-1 check-icon" data-lucide="circle"></i>
+</button>
+<!-- Sidebar Footer -->
+<div class="p-4 border-t border-navy-800 bg-navy-950/50 text-[11px] text-slate-400">
+<p class="font-semibold text-slate-300 mb-0.5">Mata Kuliah: Matematika Fisika</p>
+<p>Dosen: Prof. Dr. Nurdin Siregar, M.S.</p>
+<p class="mt-1 text-slate-500">Rancangan Riset Kelompok 7 • UNIMED</p>
+</div>
+</aside>
+<!-- MAIN CONTENT AREA -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Top Academic Header -->
+<header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex items-center justify-between shadow-2xs">
+<div class="flex items-center gap-3">
+<button class="lg:hidden p-2 rounded-xl bg-slate-100 text-navy-900 hover:bg-slate-200 transition" onclick="toggleSidebar()">
+<i class="w-5 h-5" data-lucide="menu"></i>
+</button>
+<div>
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 text-[11px] font-bold rounded-md bg-navy-900 text-amber-400">MATEMATIKA FISIKA</span>
+<span class="text-xs font-medium text-slate-500 hidden sm:inline" id="headerBreadcrumb">Pendahuluan &amp; Peta Konsep</span>
+</div>
+<h2 class="text-base sm:text-lg font-bold text-navy-900 truncate" id="headerTitle">Deret Fourier &amp; Representasi Fungsi Periodik</h2>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+<i class="w-3.5 h-3.5" data-lucide="graduation-cap"></i>
+            S-1 Pendidikan Fisika UNIMED
+          </span>
+</div>
+</header>
+<!-- Main Section Wrapper -->
+<main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-8">
+<!-- ========================================================= -->
+<!-- SECTION 1: BERANDA / SAMPUL & PETA KONSEP                 -->
+<!-- ========================================================= -->
+<section class="module-section space-y-8" id="sec-beranda">
+<!-- Hero Academic Banner -->
+<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-10 shadow-xl border border-navy-700">
+<div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-sky-500/10 blur-2xl pointer-events-none"></div>
+<div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-amber-500/10 blur-2xl pointer-events-none"></div>
+<div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+<div class="space-y-4 max-w-2xl">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/30 text-amber-300 text-xs font-semibold">
+<i class="w-3.5 h-3.5" data-lucide="sparkles"></i>
+                  Bahan Ajar Digital Interaktif • FMIPA Universitas Negeri Medan
+                </div>
+<h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                  E-Modul Matematika Fisika: <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 to-amber-300">Materi Deret Fourier</span>
+</h1>
+<p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                  Dirancang secara sistematis berdasarkan analisis pemahaman, kesulitan, dan kebutuhan mahasiswa Program Studi S-1 Pendidikan Fisika UNIMED untuk menjembatani konsep matematis, sifat simetri grafik, dan fenomena gelombang fisika.
+                </p>
+<div class="pt-2 flex flex-wrap gap-3">
+<button class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-navy-950 font-bold text-sm transition shadow-lg shadow-sky-500/25 flex items-center gap-2" onclick="navigateTo('kb1')">
+                    Mulai Belajar Sekarang
+                    <i class="w-4 h-4" data-lucide="arrow-right"></i>
+</button>
+<button class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/15 transition flex items-center gap-2" onclick="navigateTo('kb4')">
+<i class="w-4 h-4 text-amber-400" data-lucide="activity"></i>
+                    Langsung ke Simulasi Grafik
+                  </button>
+</div>
+</div>
+<!-- Identitas Penyusun Card -->
+<div class="bg-navy-950/80 backdrop-blur-xs border border-navy-700/80 rounded-xl p-4 sm:p-5 text-xs space-y-2.5 shrink-0 md:w-72">
+<div class="text-amber-400 font-bold uppercase tracking-wider text-[11px] border-b border-navy-800 pb-2">
+                  Identitas Modul &amp; Tim Riset
+                </div>
+<div>
+<span class="text-slate-400 block">Dosen Pengampu:</span>
+<span class="font-semibold text-white">Prof. Dr. Nurdin Siregar, M.S.</span>
+</div>
+<div>
+<span class="text-slate-400 block mb-1">Disusun oleh Kelompok 7 (2026):</span>
+<ul class="space-y-1 text-slate-200">
+<li class="flex justify-between"><span>Mario Ervin Saragih</span> <span class="text-slate-400 font-mono">4252421003</span></li>
+<li class="flex justify-between"><span>Nabila Putri</span> <span class="text-slate-400 font-mono">4253121040</span></li>
+<li class="flex justify-between"><span>Rofika Sari Tampubolon</span> <span class="text-slate-400 font-mono">4253121041</span></li>
+<li class="flex justify-between"><span>Yeyen Erwina Sinaga</span> <span class="text-slate-400 font-mono">4252421039</span></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<!-- Tujuan Pembelajaran & Petunjuk Penggunaan -->
+<div class="grid md:grid-cols-2 gap-6">
+<div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+<div class="flex items-center gap-2.5 mb-4">
+<div class="p-2 rounded-xl bg-sky-100 text-sky-700">
+<i class="w-5 h-5" data-lucide="target"></i>
+</div>
+<h3 class="font-bold text-lg text-navy-900">Tujuan Pembelajaran</h3>
+</div>
+<ul class="space-y-3 text-sm text-slate-600">
+<li class="flex items-start gap-2.5">
+<span class="w-5 h-5 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
+<span>Menjelaskan konsep Deret Fourier sebagai representasi fungsi periodik melalui superposisi gelombang sinus dan kosinus.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-5 h-5 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
+<span>Menentukan periode dasar ($2l$) serta menganalisis sifat simetri fungsi genap dan ganjil, termasuk dampaknya saat grafik digeser.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-5 h-5 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
+<span>Memahami makna fisis koefisien $a_0, a_n, b_n$ dan menghitungnya secara sistematis menggunakan sifat simetri dan integral parsial.</span>
+</li>
+<li class="flex items-start gap-2.5">
+<span class="w-5 h-5 rounded-full bg-sky-600 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">4</span>
+<span>Mengamati pengaruh penambahan jumlah suku $N$ terhadap konvergensi grafik jumlah parsial $S_N(x)$ secara interaktif.</span>
+</li>
+</ul>
+</div>
+<div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+<div class="flex items-center gap-2.5 mb-4">
+<div class="p-2 rounded-xl bg-amber-100 text-amber-700">
+<i class="w-5 h-5" data-lucide="compass"></i>
+</div>
+<h3 class="font-bold text-lg text-navy-900">Petunjuk Penggunaan E-Modul</h3>
+</div>
+<div class="space-y-3 text-sm text-slate-600">
+<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex gap-3">
+<i class="w-5 h-5 text-navy-700 shrink-0 mt-0.5" data-lucide="layers"></i>
+<p><strong>Pelajari Secara Berurutan:</strong> Ikuti alur dari Kegiatan Belajar 1 hingga 4 karena setiap konsep (periode $\rightarrow$ simetri $\rightarrow$ integral $\rightarrow$ grafik) saling berkaitan.</p>
+</div>
+<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex gap-3">
+<i class="w-5 h-5 text-sky-600 shrink-0 mt-0.5" data-lucide="sliders"></i>
+<p><strong>Eksplorasi Simulasi Grafik:</strong> Gunakan slider interaktif pada setiap kegiatan belajar untuk menguji perubahan grafik secara visual.</p>
+</div>
+<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex gap-3">
+<i class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" data-lucide="check-square"></i>
+<p><strong>Uji Pemahaman Mandiri:</strong> Kerjakan kuis interaktif dan latihan uraian beranotasi di bagian Evaluasi untuk mengukur penguasaan materi.</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Motivasi Aplikasi Fisika -->
+<div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+<div class="flex items-center gap-2.5 mb-2">
+<div class="p-2 rounded-xl bg-indigo-100 text-indigo-700">
+<i class="w-5 h-5" data-lucide="radio"></i>
+</div>
+<h3 class="font-bold text-lg text-navy-900">Mengapa Mahasiswa Fisika Harus Menguasai Deret Fourier?</h3>
+</div>
+<p class="text-sm text-slate-600 mb-5">
+              Banyak fenomena di alam semesta bersifat periodik (berulang secara teratur), namun bentuk gelombangnya tidak selalu berupa gelombang sinus murni. Deret Fourier adalah "prisma matematis" yang memecah gelombang kompleks menjadi komponen frekuensi sederhana:
+            </p>
+<div class="grid sm:grid-cols-3 gap-4">
+<div class="p-4 rounded-xl bg-gradient-to-b from-sky-50 to-white border border-sky-100">
+<div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center mb-3">
+<i class="w-5 h-5" data-lucide="volume-2"></i>
+</div>
+<h4 class="font-bold text-navy-900 text-sm mb-1">Akustik &amp; Gelombang Bunyi</h4>
+<p class="text-xs text-slate-600 leading-relaxed">Membedakan warna bunyi (<em>timbre</em>) antara gitar dan seruling pada nada dasar yang sama melalui komposisi frekuensi harmoniknya.</p>
+</div>
+<div class="p-4 rounded-xl bg-gradient-to-b from-amber-50 to-white border border-amber-100">
+<div class="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center mb-3">
+<i class="w-5 h-5" data-lucide="zap"></i>
+</div>
+<h4 class="font-bold text-navy-900 text-sm mb-1">Arus Bolak-Balik (AC) &amp; Elektronika</h4>
+<p class="text-xs text-slate-600 leading-relaxed">Menganalisis sinyal gelombang kotak pada rangkaian digital, penyearah gelombang penuh (<em>rectifier</em>), dan harmonisa jaringan listrik.</p>
+</div>
+<div class="p-4 rounded-xl bg-gradient-to-b from-emerald-50 to-white border border-emerald-100">
+<div class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center mb-3">
+<i class="w-5 h-5" data-lucide="wifi"></i>
+</div>
+<h4 class="font-bold text-navy-900 text-sm mb-1">Gelombang Radio &amp; Optik</h4>
+<p class="text-xs text-slate-600 leading-relaxed">Modulasi sinyal telekomunikasi, difraksi kisi optik, serta analisis konduksi panas pada batang logam (persamaan diferensial parsial).</p>
+</div>
+</div>
+</div>
+<!-- Peta Konsep Visual -->
+<div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+<h3 class="font-bold text-lg text-navy-900 mb-4 flex items-center gap-2">
+<i class="w-5 h-5 text-sky-600" data-lucide="git-fork"></i>
+              Peta Konsep Materi Deret Fourier
+            </h3>
+<div class="p-5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col items-center">
+<div class="px-5 py-2.5 rounded-xl bg-navy-900 text-white font-bold text-sm shadow-md">
+                Fungsi Periodik $f(x + 2l) = f(x)$
+              </div>
+<div class="h-6 w-0.5 bg-slate-300"></div>
+<div class="px-4 py-2 rounded-lg bg-sky-100 text-navy-900 border border-sky-300 font-semibold text-xs text-center">
+                Deret Fourier: $f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \left[ a_n \cos\left(\frac{n\pi x}{l}\right) + b_n \sin\left(\frac{n\pi x}{l}\right) \right]$
+              </div>
+<div class="h-6 w-0.5 bg-slate-300"></div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full max-w-3xl">
+<div class="p-3.5 rounded-xl bg-white border-2 border-emerald-200 text-center shadow-2xs">
+<span class="text-[11px] font-bold uppercase text-emerald-600">Kasus 1: Fungsi Genap</span>
+<p class="text-xs font-semibold text-navy-900 mt-1">$f(-x) = f(x)$</p>
+<p class="text-xs text-slate-500 mt-1">$b_n = 0$ (Deret Kosinus)</p>
+</div>
+<div class="p-3.5 rounded-xl bg-white border-2 border-amber-200 text-center shadow-2xs">
+<span class="text-[11px] font-bold uppercase text-amber-600">Kasus 2: Tidak Simetris</span>
+<p class="text-xs font-semibold text-navy-900 mt-1">Umum / Tergeser</p>
+<p class="text-xs text-slate-500 mt-1">Hitung $a_0, a_n,$ dan $b_n$</p>
+</div>
+<div class="p-3.5 rounded-xl bg-white border-2 border-purple-200 text-center shadow-2xs">
+<span class="text-[11px] font-bold uppercase text-purple-600">Kasus 3: Fungsi Ganjil</span>
+<p class="text-xs font-semibold text-navy-900 mt-1">$f(-x) = -f(x)$</p>
+<p class="text-xs text-slate-500 mt-1">$a_0 = 0, a_n = 0$ (Deret Sinus)</p>
+</div>
+</div>
+</div>
+</div>
+<!-- POJOK PRASYARAT MATEMATIKA (Berdasarkan Temuan Riset: 83.3% kesulitan integral) -->
+<div class="bg-amber-50/80 rounded-2xl p-6 border-2 border-amber-200 shadow-xs">
+<div class="flex items-start gap-3 mb-4">
+<div class="p-2.5 rounded-xl bg-amber-500 text-white shrink-0">
+<i class="w-5 h-5" data-lucide="wrench"></i>
+</div>
+<div>
+<span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Bekal Wajib Sebelum Menghitung</span>
+<h3 class="font-bold text-lg text-navy-900">Pojok Prasyarat Matematika (Integral Parsial &amp; Trigonometri)</h3>
+<p class="text-xs sm:text-sm text-slate-600 mt-1">
+                  Berdasarkan survei mini riset, <strong>83,3% mahasiswa</strong> mengalami kendala pada perhitungan integral dan nilai trigonometri kelipatan $n\pi$. Simpan catatan cepat berikut sebagai referensi:
+                </p>
+</div>
+</div>
+<div class="grid md:grid-cols-2 gap-4">
+<!-- Metode Tabular Integral Parsial -->
+<div class="bg-white rounded-xl p-4 border border-amber-200">
+<h4 class="font-bold text-sm text-navy-900 mb-2 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                  1. Integral Parsial Cepat (Metode Tabular / TANZALIN)
+                </h4>
+<p class="text-xs text-slate-600 mb-2">
+                  Digunakan saat mengintegralkan bentuk $\int x \cos(kx)\,dx$ atau $\int x^2 \sin(kx)\,dx$:
+                </p>
+<div class="bg-slate-50 p-3 rounded-lg text-xs border border-slate-200 overflow-x-auto">
+                  $$\int u \, dv = u \cdot v - \int v \, du$$
+                  <table class="w-full text-left mt-2 border-collapse">
+<thead>
+<tr class="border-b border-slate-300 text-navy-900">
+<th class="py-1 px-2">Tanda</th>
+<th class="py-1 px-2">Turunkan ($u$)</th>
+<th class="py-1 px-2">Integralkan ($dv$)</th>
+</tr>
+</thead>
+<tbody class="font-mono text-[11px]">
+<tr class="border-b border-slate-200">
+<td class="py-1 px-2 text-emerald-600 font-bold">+</td>
+<td class="py-1 px-2">$x$</td>
+<td class="py-1 px-2">$\cos(kx)$</td>
+</tr>
+<tr class="border-b border-slate-200">
+<td class="py-1 px-2 text-rose-600 font-bold">-</td>
+<td class="py-1 px-2">$1$</td>
+<td class="py-1 px-2">$\frac{1}{k}\sin(kx)$</td>
+</tr>
+<tr>
+<td class="py-1 px-2 text-emerald-600 font-bold">+</td>
+<td class="py-1 px-2">$0$</td>
+<td class="py-1 px-2">$-\frac{1}{k^2}\cos(kx)$</td>
+</tr>
+</tbody>
+</table>
+<p class="mt-2 text-[11px] text-slate-700 font-medium">
+                    Kalikan diagonal ke bawah: $\int x\cos(kx)\,dx = \frac{x}{k}\sin(kx) + \frac{1}{k^2}\cos(kx)$
+                  </p>
+</div>
+</div>
+<!-- Identitas Trigonometri Kelipatan n*pi -->
+<div class="bg-white rounded-xl p-4 border border-amber-200">
+<h4 class="font-bold text-sm text-navy-900 mb-2 flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                  2. Nilai Trigonometri Kelipatan $n\pi$ ($n = 1, 2, 3, \dots$)
+                </h4>
+<p class="text-xs text-slate-600 mb-2">
+                  Sering muncul saat memasukkan batas atas $x = l$ dan batas bawah $x = 0$:
+                </p>
+<div class="grid grid-cols-2 gap-2 text-xs">
+<div class="p-2.5 rounded-lg bg-sky-50 border border-sky-100">
+<div class="font-bold text-navy-900">$\sin(n\pi) = 0$</div>
+<div class="text-[11px] text-slate-600">Selalu nol untuk semua bilangan bulat $n$!</div>
+</div>
+<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-100">
+<div class="font-bold text-navy-900">$\cos(n\pi) = (-1)^n$</div>
+<div class="text-[11px] text-slate-600">$-1$ jika $n$ ganjil; $+1$ jika $n$ genap.</div>
+</div>
+<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+<div class="font-bold text-navy-900">$\sin(0) = 0$</div>
+<div class="text-[11px] text-slate-600">$\cos(0) = 1$</div>
+</div>
+<div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+<div class="font-bold text-navy-900">$\cos(2n\pi) = 1$</div>
+<div class="text-[11px] text-slate-600">$\sin(2n\pi) = 0$</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<section class="card" id="petunjuk"><h2>Petunjuk Penggunaan dan Capaian Pembelajaran</h2><p class="lead">Deret Fourier tidak cukup dipahami dengan menghafal bentuk persamaan. Mahasiswa perlu memahami alasan fungsi sinus dan kosinus dapat digunakan, cara memperoleh koefisiennya, serta makna hasil deret terhadap fungsi asal.</p><h3>Capaian Pembelajaran</h3><p>Setelah menyelesaikan pembelajaran menggunakan E-Modul ini, mahasiswa mampu memahami konsep dan prinsip Deret Fourier serta menerapkannya untuk merepresentasikan fungsi periodik dalam bentuk deret trigonometri dan eksponensial kompleks, menentukan koefisien Fourier, menganalisis konvergensi, dan menggunakan identitas Parseval dalam permasalahan matematika dan fisika.</p><h3>Tujuan Pembelajaran</h3><p>Secara khusus, setelah mempelajari materi dan mengerjakan kegiatan pembelajaran dalam E-Modul ini, mahasiswa diharapkan mampu:</p><ol><li>menjelaskan pengertian, karakteristik, dan sifat fungsi periodik;</li><li>menjelaskan konsep dasar Deret Fourier serta peran fungsi sinus dan kosinus dalam merepresentasikan fungsi periodik;</li><li>menentukan periode, frekuensi dasar, dan frekuensi sudut dasar suatu fungsi periodik;</li><li>menjelaskan prinsip ortogonalitas fungsi sinus dan kosinus sebagai dasar penentuan koefisien Fourier;</li><li>menurunkan dan menghitung koefisien Fourier \(a_0\), \(a_n\), dan \(b_n\) melalui integral;</li><li>mengidentifikasi sifat genap, ganjil, atau tanpa simetri dan menggunakannya untuk menyederhanakan perhitungan;</li><li>menyusun deret Fourier pada interval standar maupun interval umum;</li><li>menjelaskan konvergensi deret Fourier pada titik kontinu dan titik diskontinu serta menguraikan fenomena Gibbs;</li><li>menentukan ekspansi Fourier setengah jangkauan dan menyatakan deret dalam bentuk eksponensial kompleks;</li><li>menerapkan identitas Parseval dan menggunakan Deret Fourier untuk menyelesaikan persoalan matematis serta fenomena fisika sederhana.</li></ol><h3>Alur belajar</h3><div class="progress"><span></span></div><p class="small">Konsep dasar → koefisien → simetri → contoh → konvergensi → interval umum → bentuk kompleks → Parseval → evaluasi.</p><div class="note"><b>Strategi belajar:</b> siapkan pemahaman integral tentu, identitas trigonometri, fungsi periodik, dan operasi bilangan kompleks. Saat mengerjakan soal, tuliskan interval, periode, dan bentuk fungsi sebelum memasukkan rumus.</div></section></section>
+<!-- ========================================================= -->
+<!-- SECTION 2: KEGIATAN BELAJAR 1 (PERIODE & SIMETRI)         -->
+<!-- ========================================================= -->
+<section class="module-section hidden space-y-8" id="sec-kb1">
+<div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+<div class="border-b border-slate-100 pb-4">
+<span class="text-xs font-bold uppercase tracking-wider text-sky-600">Kegiatan Belajar 1</span>
+<h2 class="text-2xl font-extrabold text-navy-900 mt-1">Fungsi Periodik, Periode ($2l$), dan Sifat Simetri</h2>
+</div>
+<!-- 1.1 Fungsi Periodik -->
+<div class="space-y-3">
+<h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+<span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs flex items-center justify-center">1.1</span>
+                Memahami Fungsi Periodik dan Periode Dasar ($2l$)
+              </h3>
+<p class="text-sm text-slate-700 leading-relaxed">
+                Suatu fungsi $f(x)$ dikatakan <strong>periodik</strong> apabila nilai fungsinya berulang secara teratur setiap selang jarak tertentu yang disebut <strong>periode ($T = 2l$)</strong>. Secara matematis ditulis:
+              </p>
+<div class="p-4 rounded-xl bg-navy-950 text-white text-center shadow-inner">
+                $$f(x + 2l) = f(x)$$
+              </div>
+<div class="bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-xl text-sm text-slate-700">
+<p class="font-semibold text-navy-900 mb-1">💡 Cara Membaca Nilai $l$ dari Soal atau Grafik:</p>
+<ul class="list-disc list-inside space-y-1 text-xs sm:text-sm">
+<li>Jika fungsi didefinisikan pada interval $-\pi &lt; x &lt; \pi$, maka panjang satu periode adalah $2l = \pi - (-\pi) = 2\pi$, sehingga setengah periodenya adalah <strong>$l = \pi$</strong>.</li>
+<li>Jika fungsi didefinisikan pada interval $-2 &lt; x &lt; 2$, maka $2l = 4$, sehingga setengah periodenya adalah <strong>$l = 2$</strong>.</li>
+<li>Pada grafik, ukur jarak horizontal dari satu puncak ke puncak berikutnya (atau satu siklus penuh): jarak total itu adalah $2l$, dan separuhnya adalah $l$.</li>
+</ul>
+</div>
+</div>
+<!-- 1.2 Fungsi Genap dan Ganjil -->
+<div class="space-y-4 pt-2">
+<h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+<span class="w-6 h-6 rounded-lg bg-navy-900 text-white text-xs flex items-center justify-center">1.2</span>
+                Fungsi Genap vs Fungsi Ganjil &amp; Aturan Integral Simetris
+              </h3>
+<p class="text-sm text-slate-700 leading-relaxed">
+                Mengenali sifat simetri adalah <strong>kunci rahasia</strong> agar Anda tidak perlu menghitung integral yang panjang. Perhatikan perbedaan keduanya:
+              </p>
+<div class="grid md:grid-cols-2 gap-4">
+<div class="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+<div class="flex items-center justify-between">
+<h4 class="font-bold text-emerald-900">Fungsi Genap (Even Function)</h4>
+<span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white text-xs font-mono">$f(-x) = f(x)$</span>
+</div>
+<p class="text-xs text-slate-700 leading-relaxed">
+                    Grafik sebelah kiri sumbu-$y$ adalah <strong>pencerminan tepat</strong> dari grafik sebelah kanan sumbu-$y$ (simetri lipat terhadap sumbu-$y$). Contoh: $x^2, x^4, \cos(x), |x|$, dan konstanta $c$.
+                  </p>
+<div class="p-2.5 rounded-lg bg-white border border-emerald-200 text-xs">
+                    $$\int_{-l}^{l} f_{\text{genap}}(x)\,dx = 2 \int_{0}^{l} f_{\text{genap}}(x)\,dx$$
+                  </div>
+</div>
+<div class="p-5 rounded-xl bg-purple-50/70 border border-purple-200 space-y-2">
+<div class="flex items-center justify-between">
+<h4 class="font-bold text-purple-900">Fungsi Ganjil (Odd Function)</h4>
+<span class="px-2 py-0.5 rounded-md bg-purple-600 text-white text-xs font-mono">$f(-x) = -f(x)$</span>
+</div>
+<p class="text-xs text-slate-700 leading-relaxed">
+                    Grafik simetri putar $180^\circ$ terhadap titik asal $(0,0)$. Luas di kiri sumbu-$y$ bertanda berlawanan dengan luas di kanan sehingga <strong>saling meniadakan</strong>. Contoh: $x, x^3, \sin(x)$.
+                  </p>
+<div class="p-2.5 rounded-lg bg-white border border-purple-200 text-xs">
+                    $$\int_{-l}^{l} f_{\text{ganjil}}(x)\,dx = 0$$
+                  </div>
+</div>
+</div>
+<!-- Tabel Aturan Perkalian Fungsi -->
+<div class="overflow-x-auto rounded-xl border border-slate-200">
+<table class="w-full text-xs sm:text-sm text-left">
+<thead class="bg-navy-900 text-white">
+<tr>
+<th class="p-3">Jenis Fungsi $f(x)$</th>
+<th class="p-3">Perkalian $f(x)\cos(\frac{n\pi x}{l})$</th>
+<th class="p-3">Perkalian $f(x)\sin(\frac{n\pi x}{l})$</th>
+<th class="p-3">Dampak pada Koefisien Fourier</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200 bg-white">
+<tr>
+<td class="p-3 font-bold text-emerald-700">Genap</td>
+<td class="p-3">Genap $\times$ Genap = <strong>Genap</strong></td>
+<td class="p-3">Genap $\times$ Ganjil = <strong>Ganjil</strong></td>
+<td class="p-3 font-semibold text-emerald-800">$b_n = 0$ (Hanya hitung $a_0$ dan $a_n$ dengan $2\int_0^l$)</td>
+</tr>
+<tr>
+<td class="p-3 font-bold text-purple-700">Ganjil</td>
+<td class="p-3">Ganjil $\times$ Genap = <strong>Ganjil</strong></td>
+<td class="p-3">Ganjil $\times$ Ganjil = <strong>Genap</strong></td>
+<td class="p-3 font-semibold text-purple-800">$a_0 = 0$ dan $a_n = 0$ (Hanya hitung $b_n$ dengan $2\int_0^l$)</td>
+</tr>
+<tr>
+<td class="p-3 font-bold text-amber-700">Tidak Genap / Tidak Ganjil</td>
+<td class="p-3">Campuran</td>
+<td class="p-3">Campuran</td>
+<td class="p-3 font-semibold text-amber-800">Hitung semua ($a_0, a_n, b_n$) pada interval penuh $[-l, l]$</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- GRAFIK INTERAKTIF 1: SIMULASI PERGESERAN GRAFIK & SIFAT SIMETRI -->
+<div class="bg-white rounded-2xl p-6 sm:p-8 border-2 border-sky-200 shadow-md space-y-5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+<div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
+<i class="w-3.5 h-3.5" data-lucide="mouse-pointer-click"></i>
+                  Grafik Interaktif 1 (Solusi Temuan Riset: 76,7% Kesulitan Pergeseran Simetri)
+                </span>
+<h3 class="text-xl font-bold text-navy-900 mt-1">Simulasi Pergeseran Grafik &amp; Perubahan Sifat Simetri</h3>
+</div>
+<button class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition" onclick="resetSymmetrySim()">
+<i class="w-3.5 h-3.5" data-lucide="rotate-ccw"></i>
+                Reset Posisi (0, 0)
+              </button>
+</div>
+<p class="text-xs sm:text-sm text-slate-600">
+              Coba pilih fungsi dasar di bawah, lalu geser slider <strong>Pergeseran Horizontal ($a$)</strong> dan <strong>Pergeseran Vertikal ($c$)</strong>. Amati bagaimana pergeseran menggeser sumbu simetri sehingga mengubah koefisien Fourier yang bernilai nol!
+            </p>
+<!-- Controls -->
+<div class="grid md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+<div>
+<label class="block text-xs font-bold text-navy-900 mb-1.5">1. Pilih Fungsi Dasar Periodik:</label>
+<select class="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-xs sm:text-sm font-medium text-navy-900 focus:outline-hidden focus:ring-2 focus:ring-sky-500" id="symFuncSelect" onchange="updateSymmetrySim()">
+<option value="parabola">Parabola Periodik: f(x) = x² (Asli: Genap)</option>
+<option value="sawtooth">Gigi Gergaji: f(x) = x (Asli: Ganjil)</option>
+<option value="square">Gelombang Kotak: f(x) = sgn(x) (Asli: Ganjil)</option>
+</select>
+</div>
+<div>
+<div class="flex justify-between text-xs font-bold text-navy-900 mb-1.5">
+<span>2. Geser Horizontal $f(x - a)$:</span>
+<span class="font-mono text-sky-600" id="symShiftXVal">a = 0.00</span>
+</div>
+<input class="w-full" id="symShiftX" max="1.5" min="-1.5" oninput="updateSymmetrySim()" step="0.1" type="range" value="0"/>
+<div class="flex justify-between text-[10px] text-slate-400 mt-1">
+<span>Kiri (-1.5)</span>
+<span>Tengah (0)</span>
+<span>Kanan (+1.5)</span>
+</div>
+</div>
+<div>
+<div class="flex justify-between text-xs font-bold text-navy-900 mb-1.5">
+<span>3. Geser Vertikal $+ c$ (DC Offset):</span>
+<span class="font-mono text-amber-600" id="symShiftYVal">c = 0.00</span>
+</div>
+<input class="w-full" id="symShiftY" max="1.5" min="-1.5" oninput="updateSymmetrySim()" step="0.1" type="range" value="0"/>
+<div class="flex justify-between text-[10px] text-slate-400 mt-1">
+<span>Bawah (-1.5)</span>
+<span>Nol (0)</span>
+<span>Atas (+1.5)</span>
+</div>
+</div>
+</div>
+<!-- Canvas & Live Diagnosis -->
+<div class="grid lg:grid-cols-3 gap-5 items-center">
+<div class="lg:col-span-2 canvas-container border border-slate-200 shadow-inner">
+<canvas height="300" id="symmetryCanvas"></canvas>
+</div>
+<!-- Live Status Box -->
+<div class="p-5 rounded-xl border-2 border-emerald-300 bg-emerald-50/70 space-y-3" id="symStatusCard">
+<div class="flex items-center gap-2">
+<span class="px-2.5 py-1 rounded-md text-xs font-extrabold uppercase bg-emerald-600 text-white" id="symBadge">FUNGSI GENAP</span>
+</div>
+<p class="text-xs text-slate-700 leading-relaxed" id="symExplanation">
+                  Grafik simetris sempurna terhadap sumbu-y ($f(-x) = f(x)$). Luas daerah di kiri sumbu-y sama persis dengan di kanan sumbu-y.
+                </p>
+<div class="pt-2 border-t border-slate-200/80 space-y-1.5 text-xs">
+<div class="font-bold text-navy-900">Implikasi Koefisien Fourier:</div>
+<div class="font-mono text-xs bg-white p-2.5 rounded-lg border border-slate-200 text-navy-900" id="symCoeffStatus">
+                    • a₀ ≠ 0 (Hitung 2/l ∫₀ˡ)<br/>
+                    • aₙ ≠ 0 (Hitung 2/l ∫₀ˡ)<br/>
+                    • bₙ = 0 (Otomatis Nol!)
+                  </div>
+</div>
+</div>
+</div>
+</div>
+<h2>Materi Prasyarat</h2><h3>1. Fungsi periodik</h3><p>Fungsi disebut periodik apabila nilainya berulang setelah pergeseran sebesar suatu bilangan positif. Jika periode terkecilnya adalah <em>T</em>, maka</p><div class="math">\[f(t+T)=f(t),\qquad T&gt;0.\]</div><p>Periode adalah panjang satu siklus, sedangkan frekuensi menyatakan banyaknya siklus tiap satuan waktu. Keduanya berhubungan melalui</p><div class="math">\[f_0=\frac{1}{T},\qquad \omega_0=2\pi f_0=\frac{2\pi}{T}.\]</div><p>Contoh: gerak harmonik dengan periode 0,5 s memiliki frekuensi 2 Hz dan frekuensi sudut \(4\pi\) rad/s.</p><h3>2. Identitas trigonometri yang sering digunakan</h3><div class="math">\[\cos A\cos B=\tfrac12[\cos(A-B)+\cos(A+B)]\]</div><div class="math">\[\sin A\sin B=\tfrac12[\cos(A-B)-\cos(A+B)]\]</div><div class="math">\[\sin A\cos B=\tfrac12[\sin(A+B)+\sin(A-B)]\]</div><p>Identitas ini membantu membuktikan bahwa hasil kali sinus dan kosinus dengan frekuensi berbeda memiliki integral nol pada satu interval periodik yang sesuai.</p><h3>3. Integral dasar</h3><div class="math">\[\int \cos(nx)\,dx=\frac{\sin(nx)}{n}+C,\quad \int\sin(nx)\,dx=-\frac{\cos(nx)}{n}+C.\]</div><p>Untuk integral berbentuk hasil kali, gunakan integrasi parsial atau identitas trigonometri. Kesalahan tanda dan batas integral merupakan sumber kesalahan yang umum dalam menghitung koefisien Fourier.</p><h2>1. Konsep Dasar Deret Fourier</h2><h3>1.1 Pengertian</h3><p>Deret Fourier adalah representasi suatu fungsi periodik sebagai penjumlahan komponen harmonik berupa fungsi sinus dan kosinus. Setiap komponen memiliki frekuensi yang merupakan kelipatan bulat dari frekuensi dasar. Komponen frekuensi dasar disebut harmonik pertama, sedangkan komponen dengan frekuensi dua, tiga, dan seterusnya disebut harmonik kedua, ketiga, dan seterusnya.</p><p>Gagasan utamanya ialah fungsi periodik yang bentuknya tidak sinusoidal dapat dibangun dari beberapa gelombang sinus dan kosinus. Koefisien setiap komponen menentukan besar kontribusinya terhadap bentuk fungsi hasil penjumlahan.</p><div class="definition"><b>Bentuk trigonometri untuk periode \(2\pi\):</b><div class="math">\[f(x)\sim \frac{a_0}{2}+\sum_{n=1}^{\infty}\left(a_n\cos nx+b_n\sin nx\right).\]</div>Simbol \(\sim\) digunakan untuk menekankan bahwa deret tersebut merepresentasikan fungsi dalam pengertian konvergensi yang akan dibahas pada Bab 5.</div><h3>1.2 Makna komponen deret</h3><ul><li>\(a_0/2\): nilai rata-rata fungsi selama satu periode.</li><li>\(a_n\): amplitudo koefisien komponen kosinus harmonik ke-\(n\).</li><li>\(b_n\): amplitudo koefisien komponen sinus harmonik ke-\(n\).</li><li>\(n\): nomor harmonik, yaitu kelipatan frekuensi dasar.</li></ul><p>Jika hanya koefisien sinus yang tidak nol, deret hanya memuat komponen sinus. Jika hanya koefisien kosinus yang tidak nol, deret hanya memuat komponen kosinus. Fungsi yang tidak memiliki simetri genap atau ganjil pada umumnya memerlukan kedua jenis komponen.</p><h3>1.3 Mengapa sinus dan kosinus?</h3><p>Sinus dan kosinus dipilih karena bersifat ortogonal pada interval satu periode. Secara sederhana, ortogonalitas berarti integral hasil kali dua fungsi harmonik yang berbeda bernilai nol. Sifat ini memungkinkan setiap koefisien dipisahkan dari koefisien lainnya melalui proses perkalian dan integrasi.</p><div class="math">\[\int_{-\pi}^{\pi}\cos(nx)\cos(mx)\,dx=0\quad(n\ne m),\]</div><div class="math">\[\int_{-\pi}^{\pi}\sin(nx)\sin(mx)\,dx=0\quad(n\ne m),\]</div><div class="math">\[\int_{-\pi}^{\pi}\sin(nx)\cos(mx)\,dx=0.\]</div><p>Untuk harmonik yang sama dan \(n\geq1\), integral kuadratnya adalah \(\pi\). Ortogonalitas inilah dasar matematis perhitungan koefisien Fourier.</p><h3>1.4 Contoh bentuk fungsi periodik</h3><p>Gelombang sinus merupakan contoh fungsi periodik yang hanya memiliki satu frekuensi. Gelombang persegi dan segitiga memiliki bentuk yang lebih kompleks dan dapat direpresentasikan dengan penjumlahan harmonik. Gelombang persegi ideal, misalnya, memerlukan harmonik ganjil dengan amplitudo yang menurun sebanding dengan \(1/n\).</p><div class="note">Dalam analisis fisika, representasi harmonik berguna untuk menguraikan sinyal bunyi, getaran, arus bolak-balik, dan bentuk gelombang periodik lainnya menjadi komponen frekuensi.</div><h2>3. Fungsi Genap, Ganjil, dan Simetri</h2><h3>3.1 Fungsi genap</h3><p>Fungsi genap memenuhi hubungan \(f(-x)=f(x)\). Grafiknya simetris terhadap sumbu vertikal. Contohnya \(x^2\), \(|x|\), dan \(\cos x\). Pada interval simetris \([-L,L]\), hasil kali fungsi genap dengan kosinus juga genap, sedangkan hasil kali fungsi genap dengan sinus menjadi ganjil.</p><p>Integral fungsi ganjil pada interval simetris bernilai nol. Oleh karena itu, untuk fungsi genap, semua koefisien sinus hilang:</p><div class="math">\[b_n=0,\qquad a_0=\frac{2}{\pi}\int_0^{\pi}f(x)\,dx,\quad a_n=\frac{2}{\pi}\int_0^{\pi}f(x)\cos(nx)\,dx.\]</div><h3>3.2 Fungsi ganjil</h3><p>Fungsi ganjil memenuhi \(f(-x)=-f(x)\). Grafiknya simetris terhadap titik asal. Contohnya \(x^3\) dan \(\sin x\). Untuk fungsi ganjil, koefisien konstanta dan koefisien kosinus bernilai nol, sehingga deret hanya terdiri atas suku sinus:</p><div class="math">\[a_0=0,\qquad a_n=0,\qquad b_n=\frac{2}{\pi}\int_0^{\pi}f(x)\sin(nx)\,dx.\]</div><h3>3.3 Fungsi yang tidak genap maupun ganjil</h3><p>Jika fungsi tidak memenuhi salah satu hubungan simetri tersebut, secara umum koefisien sinus dan kosinus sama-sama perlu dihitung. Fungsi seperti ini tidak dapat disederhanakan hanya dengan menggunakan setengah interval tanpa terlebih dahulu memisahkan bagian genap dan ganjilnya.</p><h3>3.4 Memisahkan bagian genap dan ganjil</h3><p>Setiap fungsi dapat ditulis sebagai jumlah bagian genap dan bagian ganjil:</p><div class="math">\[f_e(x)=\frac{f(x)+f(-x)}2,\qquad f_o(x)=\frac{f(x)-f(-x)}2,\]</div><div class="math">\[f(x)=f_e(x)+f_o(x).\]</div><p>Bagian genap menghasilkan komponen kosinus, sedangkan bagian ganjil menghasilkan komponen sinus. Pemisahan ini bermanfaat ketika bentuk fungsi tidak memiliki simetri sederhana.</p><div class="tablewrap"><table><thead><tr><th>Sifat fungsi</th><th>Koefisien yang nol</th><th>Bentuk deret</th></tr></thead><tbody><tr><td>Genap</td><td>\(b_n=0\)</td><td>Konstanta + kosinus</td></tr><tr><td>Ganjil</td><td>\(a_0=0, a_n=0\)</td><td>Sinus saja</td></tr><tr><td>Tidak keduanya</td><td>Tidak ada yang otomatis nol</td><td>Sinus dan kosinus</td></tr></tbody></table></div></section>
+<!-- ========================================================= -->
+<!-- SECTION 3: KEGIATAN BELAJAR 2 (KOEFISIEN & INTEGRAL)      -->
+<!-- ========================================================= -->
+<section class="module-section hidden space-y-8" id="sec-kb2">
+<div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+<div class="border-b border-slate-100 pb-4">
+<span class="text-xs font-bold uppercase tracking-wider text-sky-600">Kegiatan Belajar 2</span>
+<h2 class="text-2xl font-extrabold text-navy-900 mt-1">Makna Koefisien Fourier ($a_0, a_n, b_n$) &amp; Strategi Integral</h2>
+</div>
+<!-- Makna Fisis Koefisien -->
+<div class="space-y-3">
+<h3 class="text-lg font-bold text-navy-900">2.1 Bentuk Umum Deret Fourier &amp; Makna Setiap Koefisien</h3>
+<p class="text-sm text-slate-700 leading-relaxed">
+                Untuk setiap fungsi periodik $f(x)$ dengan periode $2l$, deret Fouriernya dinyatakan sebagai:
+              </p>
+<div class="p-4 rounded-xl bg-navy-950 text-white text-center shadow-inner">
+                $$f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \left[ a_n \cos\left(\frac{n\pi x}{l}\right) + b_n \sin\left(\frac{n\pi x}{l}\right) \right]$$
+              </div>
+<div class="grid md:grid-cols-3 gap-4 pt-2">
+<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+<div class="font-bold text-navy-900 text-sm flex items-center justify-between">
+<span>Suku Konstanta ($\frac{a_0}{2}$)</span>
+<span class="px-2 py-0.5 rounded bg-amber-200 text-amber-900 text-[11px]">DC Offset</span>
+</div>
+<div class="text-xs bg-white p-2 rounded border border-amber-100 text-center">
+                    $$a_0 = \frac{1}{l} \int_{-l}^{l} f(x)\,dx$$
+                  </div>
+<p class="text-xs text-slate-600 leading-relaxed">
+<strong>Makna Fisis:</strong> Menyatakan nilai rata-rata fungsi dalam satu periode (pergeseran vertikal gelombang terhadap sumbu-$x$).
+                  </p>
+</div>
+<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+<div class="font-bold text-navy-900 text-sm flex items-center justify-between">
+<span>Koefisien Kosinus ($a_n$)</span>
+<span class="px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 text-[11px]">Komponen Genap</span>
+</div>
+<div class="text-xs bg-white p-2 rounded border border-emerald-100 text-center">
+                    $$a_n = \frac{1}{l} \int_{-l}^{l} f(x)\cos\left(\frac{n\pi x}{l}\right)dx$$
+                  </div>
+<p class="text-xs text-slate-600 leading-relaxed">
+<strong>Makna Fisis:</strong> Mengukur seberapa besar kontribusi amplitudo gelombang kosinus (simetri genap) pada harmonik ke-$n$.
+                  </p>
+</div>
+<div class="p-4 rounded-xl bg-sky-50 border border-sky-200 space-y-2">
+<div class="font-bold text-navy-900 text-sm flex items-center justify-between">
+<span>Koefisien Sinus ($b_n$)</span>
+<span class="px-2 py-0.5 rounded bg-sky-200 text-sky-900 text-[11px]">Komponen Ganjil</span>
+</div>
+<div class="text-xs bg-white p-2 rounded border border-sky-100 text-center">
+                    $$b_n = \frac{1}{l} \int_{-l}^{l} f(x)\sin\left(\frac{n\pi x}{l}\right)dx$$
+                  </div>
+<p class="text-xs text-slate-600 leading-relaxed">
+<strong>Makna Fisis:</strong> Mengukur seberapa besar kontribusi amplitudo gelombang sinus (simetri ganjil) pada harmonik ke-$n$.
+                  </p>
+</div>
+</div>
+</div>
+</div>
+<!-- GRAFIK INTERAKTIF 2: ANATOMI BATAS INTEGRAL FUNGSI PIECEWISE -->
+<div class="bg-white rounded-2xl p-6 sm:p-8 border-2 border-amber-200 shadow-md space-y-5">
+<div class="border-b border-slate-100 pb-4">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+<i class="w-3.5 h-3.5" data-lucide="split"></i>
+                Grafik Interaktif 2 (Solusi Pertanyaan Terbuka: Batas Integral Fungsi Terpotong)
+              </span>
+<h3 class="text-xl font-bold text-navy-900 mt-1">Anatomi Batas Integral pada Fungsi Terpotong (Piecewise)</h3>
+<p class="text-xs sm:text-sm text-slate-600 mt-1">
+                Banyak fungsi fisika memiliki rumus yang berbeda pada tiap bagian interval. Pilih contoh fungsi di bawah untuk melihat bagaimana area di bawah kurva $[-l, l]$ dipecah menjadi dua integral terpisah:
+              </p>
+</div>
+<!-- Piecewise Selector Buttons -->
+<div class="flex flex-wrap gap-2">
+<button class="pw-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition" id="pwBtn0" onclick="setPiecewiseExample(0)">
+                Contoh A: Tangga Satuan (0 dan 1)
+              </button>
+<button class="pw-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="pwBtn1" onclick="setPiecewiseExample(1)">
+                Contoh B: Penyearah Setengah Gelombang (0 dan sin x)
+              </button>
+<button class="pw-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition" id="pwBtn2" onclick="setPiecewiseExample(2)">
+                Contoh C: Pulsa Ramp (0 dan x)
+              </button>
+</div>
+<div class="grid lg:grid-cols-5 gap-5 items-center">
+<div class="lg:col-span-3 canvas-container border border-slate-200">
+<canvas height="270" id="piecewiseCanvas"></canvas>
+</div>
+<div class="lg:col-span-2 space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+<div class="text-xs font-bold uppercase text-navy-900">Definisi Fungsi:</div>
+<div class="p-3 rounded-lg bg-white border border-slate-200 text-xs" id="pwDefBox"></div>
+<div class="text-xs font-bold uppercase text-navy-900">Pemecahan Integral Koefisien $a_0$:</div>
+<div class="p-3 rounded-lg bg-sky-50 border border-sky-200 text-xs" id="pwIntBox"></div>
+</div>
+</div>
+</div>
+<!-- CONTOH SOAL STEP-BY-STEP BERANOTASI -->
+<div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+<div class="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+<div class="p-2 rounded-xl bg-emerald-100 text-emerald-700">
+<i class="w-5 h-5" data-lucide="file-check-2"></i>
+</div>
+<div>
+<h3 class="text-xl font-bold text-navy-900">Contoh Soal Step-by-Step Beranotasi</h3>
+<p class="text-xs text-slate-500">Setiap langkah aljabar disertai alasan matematis di sampingnya agar mudah diikuti.</p>
+</div>
+</div>
+<!-- Contoh Soal 1 -->
+<div class="rounded-2xl border border-slate-200 overflow-hidden">
+<div class="bg-navy-900 text-white p-4">
+<span class="px-2 py-0.5 rounded bg-sky-500 text-navy-950 text-[11px] font-bold">CONTOH SOAL 1 • MEMANFAATKAN SIFAT SIMETRI</span>
+<p class="text-sm font-medium mt-2">
+                  Tentukan ekspansi Deret Fourier dari fungsi periodik $f(x) = x$ pada interval $-\pi &lt; x &lt; \pi$ dengan periode $2\pi$.
+                </p>
+</div>
+<div class="p-4 sm:p-6 space-y-4 bg-slate-50/50">
+<!-- Step 1 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm">
+<span class="font-bold text-navy-900 block mb-1">Langkah 1: Identifikasi Periode ($2l$)</span>
+                    $$2l = \pi - (-\pi) = 2\pi \implies l = \pi$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-sky-50 border border-sky-100 text-xs text-sky-900">
+<strong>Alasan:</strong> Panjang interval dari $-\pi$ ke $\pi$ adalah $2\pi$, sehingga nilai setengah periode $l = \pi$.
+                  </div>
+</div>
+<!-- Step 2 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm">
+<span class="font-bold text-navy-900 block mb-1">Langkah 2: Uji Sifat Simetri Fungsi</span>
+                    $$f(-x) = -x = -f(x) \implies \text{Fungsi Ganjil}$$
+                    $$\text{Maka: } a_0 = 0 \quad \text{dan} \quad a_n = 0$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100 text-xs text-emerald-900">
+<strong>Alasan:</strong> Karena $f(x)=x$ fungsi ganjil pada interval simetris $(-\pi, \pi)$, semua suku konstan dan kosinus langsung nol!
+                  </div>
+</div>
+<!-- Step 3 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm space-y-2">
+<span class="font-bold text-navy-900 block">Langkah 3: Hitung Koefisien $b_n$ (Integral Parsial)</span>
+                    $$b_n = \frac{2}{\pi} \int_{0}^{\pi} x \sin(nx)\,dx$$
+                    $$b_n = \frac{2}{\pi} \left[ -\frac{x \cos(nx)}{n} + \frac{\sin(nx)}{n^2} \right]_{0}^{\pi}$$
+                    $$b_n = \frac{2}{\pi} \left( -\frac{\pi \cos(n\pi)}{n} + 0 - 0 \right) = -\frac{2(-1)^n}{n} = \frac{2(-1)^{n+1}}{n}$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-100 text-xs text-amber-900 space-y-1.5">
+<p><strong>Alasan:</strong></p>
+<p>1. Perkalian ganjil $\times$ ganjil = genap, sehingga batas diubah menjadi $2\int_0^\pi$.</p>
+<p>2. Gunakan integral parsial tabular pada $x\sin(nx)$.</p>
+<p>3. Ingat $\sin(n\pi)=0$ dan $\cos(n\pi)=(-1)^n$.</p>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm">
+<span class="font-bold text-navy-900 block mb-1">Langkah 4: Susun Persamaan Akhir Deret Fourier</span>
+                    $$f(x) = \sum_{n=1}^{\infty} \frac{2(-1)^{n+1}}{n} \sin(nx) = 2\left( \sin x - \frac{\sin 2x}{2} + \frac{\sin 3x}{3} - \dots \right)$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-purple-50 border border-purple-100 text-xs text-purple-900">
+<strong>Alasan:</strong> Substitusikan $b_n$ ke rumus deret sinus dan jabarkan untuk $n=1, 2, 3$ agar pola tandanya terlihat jelas.
+                  </div>
+</div>
+</div>
+</div>
+<!-- Contoh Soal 2 -->
+<div class="rounded-2xl border border-slate-200 overflow-hidden">
+<div class="bg-navy-800 text-white p-4">
+<span class="px-2 py-0.5 rounded bg-amber-400 text-navy-950 text-[11px] font-bold">CONTOH SOAL 2 • FUNGSI TERPOTONG (PIECEWISE)</span>
+<p class="text-sm font-medium mt-2">
+                  Tentukan ekspansi Deret Fourier dari fungsi tangga periodik:
+                  $f(x) = \begin{cases} 0, &amp; -\pi &lt; x &lt; 0 \\ 1, &amp; 0 &lt; x &lt; \pi \end{cases}$ dengan periode $2\pi$.
+                </p>
+</div>
+<div class="p-4 sm:p-6 space-y-4 bg-slate-50/50">
+<!-- Step 1 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm">
+<span class="font-bold text-navy-900 block mb-1">Langkah 1: Cek Periode &amp; Sifat Simetri</span>
+                    $$l = \pi, \quad \text{Fungsi tidak genap maupun ganjil (asimetris)}$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-sky-50 border border-sky-100 text-xs text-sky-900">
+<strong>Alasan:</strong> Di kiri sumbu-$y$ nilainya $0$, di kanan nilainya $1$. Karena tidak simetris, kita hitung $a_0, a_n,$ dan $b_n$.
+                  </div>
+</div>
+<!-- Step 2 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm">
+<span class="font-bold text-navy-900 block mb-1">Langkah 2: Hitung Koefisien Konstan $a_0$</span>
+                    $$a_0 = \frac{1}{\pi} \left[ \int_{-\pi}^{0} 0\,dx + \int_{0}^{\pi} 1\,dx \right] = \frac{1}{\pi} [x]_{0}^{\pi} = 1 \implies \frac{a_0}{2} = \frac{1}{2}$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100 text-xs text-emerald-900">
+<strong>Alasan:</strong> Nilai rata-rata antara $0$ dan $1$ adalah $\frac{1}{2}$. Integral pada $[-\pi, 0]$ bernilai $0$.
+                  </div>
+</div>
+<!-- Step 3 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm space-y-2">
+<span class="font-bold text-navy-900 block">Langkah 3: Hitung Koefisien $a_n$ dan $b_n$</span>
+                    $$a_n = \frac{1}{\pi} \int_{0}^{\pi} 1 \cdot \cos(nx)\,dx = \frac{1}{\pi}\left[\frac{\sin(nx)}{n}\right]_{0}^{\pi} = 0$$
+                    $$b_n = \frac{1}{\pi} \int_{0}^{\pi} 1 \cdot \sin(nx)\,dx = \frac{1}{\pi}\left[-\frac{\cos(nx)}{n}\right]_{0}^{\pi} = \frac{1 - (-1)^n}{n\pi}$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-amber-50 border border-amber-100 text-xs text-amber-900 space-y-1.5">
+<p><strong>Alasan:</strong></p>
+<p>• $a_n = 0$ karena $\sin(n\pi) - \sin(0) = 0$.</p>
+<p>• Untuk $b_n$: jika $n$ genap, $1 - 1 = 0$. Jika $n$ ganjil, $1 - (-1) = 2$, sehingga $b_n = \frac{2}{n\pi}$.</p>
+</div>
+</div>
+<!-- Step 4 -->
+<div class="grid md:grid-cols-3 gap-3 items-start bg-white p-4 rounded-xl border border-slate-200">
+<div class="md:col-span-2 text-xs sm:text-sm">
+<span class="font-bold text-navy-900 block mb-1">Langkah 4: Persamaan Akhir Deret Fourier</span>
+                    $$f(x) = \frac{1}{2} + \frac{2}{\pi} \left( \sin x + \frac{\sin 3x}{3} + \frac{\sin 5x}{5} + \dots \right)$$
+                  </div>
+<div class="p-2.5 rounded-lg bg-purple-50 border border-purple-100 text-xs text-purple-900">
+<strong>Alasan:</strong> Hanya suku sinus bernomor ganjil ($n = 1, 3, 5, \dots$) yang bertahan di atas level rata-rata $\frac{1}{2}$.
+                  </div>
+</div>
+</div>
+</div>
+</div>
+<h2>2. Koefisien Fourier dan Penurunannya</h2><h3>2.1 Menurunkan koefisien dari ortogonalitas</h3><p>Mulai dari bentuk deret pada interval \([-\pi,\pi]\):</p><div class="math">\[f(x)=\frac{a_0}{2}+\sum_{n=1}^{\infty}(a_n\cos nx+b_n\sin nx).\]</div><p>Untuk memperoleh \(a_0\), integralkan kedua ruas dari \(-\pi\) sampai \(\pi\). Integral setiap sinus dan kosinus dengan frekuensi bulat pada interval tersebut bernilai nol. Karena itu, hanya suku konstanta yang tersisa:</p><div class="math">\[\int_{-\pi}^{\pi}f(x)\,dx=\frac{a_0}{2}(2\pi),\qquad \boxed{a_0=\frac1\pi\int_{-\pi}^{\pi}f(x)\,dx}.\]</div><p>Untuk mendapatkan \(a_m\), kalikan persamaan dengan \(\cos(mx)\), kemudian integralkan. Ortogonalitas menghilangkan semua suku kosinus yang berbeda frekuensi, sedangkan integral \(\cos^2(mx)\) sama dengan \(\pi\). Maka:</p><div class="math">\[\boxed{a_m=\frac1\pi\int_{-\pi}^{\pi}f(x)\cos(mx)\,dx},\quad m\geq1.\]</div><p>Dengan cara yang sama, kalikan dengan \(\sin(mx)\), lalu integralkan. Diperoleh:</p><div class="math">\[\boxed{b_m=\frac1\pi\int_{-\pi}^{\pi}f(x)\sin(mx)\,dx},\quad m\geq1.\]</div><div class="definition"><b>Rumus koefisien pada interval \([-\pi,\pi]\)</b><div class="math">\[a_0=\frac1\pi\int_{-\pi}^{\pi}f(x)\,dx,\quad a_n=\frac1\pi\int_{-\pi}^{\pi}f(x)\cos nx\,dx,\quad b_n=\frac1\pi\int_{-\pi}^{\pi}f(x)\sin nx\,dx.\]</div></div><h3>2.2 Nilai rata-rata fungsi</h3><p>Nilai rata-rata suatu fungsi selama satu periode diperoleh dari luas bertanda di bawah kurva dibagi panjang intervalnya. Untuk interval \([-\pi,\pi]\):</p><div class="math">\[f_{\mathrm{rata-rata}}=\frac1{2\pi}\int_{-\pi}^{\pi}f(x)\,dx=\frac{a_0}{2}.\]</div><p>Dengan demikian, koefisien \(a_0\) berkaitan langsung dengan komponen konstan atau nilai rata-rata fungsi.</p><h3>2.3 Strategi menghitung koefisien</h3><ol class="steps"><li>Tentukan periode dan interval satu periode yang digunakan.</li><li>Tulis fungsi secara lengkap, termasuk batas tiap bagian jika fungsi berbentuk potongan.</li><li>Periksa apakah fungsi genap, ganjil, atau tidak keduanya.</li><li>Tentukan integral untuk \(a_0\), \(a_n\), dan \(b_n\).</li><li>Gunakan identitas trigonometri atau integrasi parsial bila diperlukan.</li><li>Sederhanakan hasil berdasarkan nilai \(n\), misalnya untuk \(n\) genap atau ganjil.</li><li>Susun deret dan periksa apakah bentuknya masuk akal terhadap sifat fungsi.</li></ol><div class="warning"><b>Perhatian:</b> Jangan langsung memasukkan batas integral sebelum memeriksa interval. Untuk fungsi potongan, integral harus dipecah sesuai daerah definisi fungsi.</div><h2>4. Contoh Soal dan Pembahasan Bertahap</h2><p>Contoh berikut menunjukkan proses dari identifikasi fungsi hingga penyusunan deret. Perhatikan bahwa bentuk fungsi, interval, dan simetri harus ditentukan sebelum menghitung integral.</p>
+<div class="example"><h3>Contoh 1 — Deret Fourier fungsi ganjil</h3><p>Tentukan deret Fourier untuk \(f(x)=x\), pada \(-\pi&lt;x&lt;\pi\), dengan perpanjangan periodik \(2\pi\).</p><b>Penyelesaian</b><ol class="steps"><li>Periksa simetri: \(f(-x)=-x=-f(x)\), sehingga fungsi ganjil.</li><li>Karena ganjil, \(a_0=0\) dan \(a_n=0\). Hanya \(b_n\) yang dihitung.</li><li>Gunakan rumus \(b_n=\frac2\pi\int_0^\pi x\sin(nx)\,dx\).</li><li>Integrasi parsial: ambil \(u=x\), \(dv=\sin(nx)dx\), sehingga \(du=dx\), \(v=-\cos(nx)/n\).</li><li>Hasil integral: \(\int_0^\pi x\sin(nx)dx=[-x\cos(nx)/n]_0^\pi+[\sin(nx)/n^2]_0^\pi=-\pi(-1)^n/n\).</li><li>Maka \(b_n=2(-1)^{n+1}/n\).</li></ol><div class="math">\[\boxed{x=2\sum_{n=1}^{\infty}\frac{(-1)^{n+1}}n\sin(nx)}\]</div><p>Deret ini berlaku pada titik-titik kontinu di dalam interval. Pada titik diskontinuitas perpanjangan periodiknya, deret menuju nilai tengah limit kiri dan kanan.</p></div>
+<div class="example"><h3>Contoh 2 — Gelombang persegi</h3><p>Diberikan \(f(x)=1\) untuk \(0&lt;x&lt;\pi\), dan \(f(x)=-1\) untuk \(-\pi&lt;x&lt;0\). Fungsi diperluas periodik dengan periode \(2\pi\). Tentukan deret Fouriernnya.</p><b>Penyelesaian</b><ol class="steps"><li>Fungsi ganjil, sehingga \(a_0=a_n=0\).</li><li>\(b_n=\frac2\pi\int_0^\pi 1\cdot\sin(nx)dx\).</li><li>Integralkan: \(b_n=\frac2\pi[-\cos(nx)/n]_0^\pi=\frac{2}{n\pi}[1-(-1)^n]\).</li><li>Jika \(n\) genap, \(b_n=0\). Jika \(n\) ganjil, \(b_n=4/(n\pi)\).</li></ol><div class="math">\[\boxed{f(x)=\frac4\pi\left(\sin x+\frac{\sin3x}{3}+\frac{\sin5x}{5}+\cdots\right)}\]</div><p>Hanya harmonik ganjil yang muncul. Amplitudo harmonik semakin kecil sebanding dengan kebalikan nomor harmonik.</p></div>
+<div class="example"><h3>Contoh 3 — Fungsi genap \(f(x)=|x|\)</h3><p>Tentukan deret Fourier untuk \(f(x)=|x|\) pada \(-\pi&lt;x&lt;\pi\).</p><b>Penyelesaian</b><ol class="steps"><li>Fungsi genap, sehingga \(b_n=0\).</li><li>\(a_0=\frac2\pi\int_0^\pi x\,dx=\pi\), sehingga suku konstanta adalah \(\pi/2\).</li><li>\(a_n=\frac2\pi\int_0^\pi x\cos(nx)dx\).</li><li>Integrasi parsial menghasilkan \(\int_0^\pi x\cos(nx)dx=[x\sin(nx)/n]_0^\pi-\frac1n\int_0^\pi\sin(nx)dx\).</li><li>Karena \(\sin(n\pi)=0\), diperoleh \(a_n=\frac{2}{\pi n^2}[(-1)^n-1]\).</li><li>Untuk \(n\) genap koefisien nol; untuk \(n\) ganjil koefisien \(-4/(\pi n^2)\).</li></ol><div class="math">\[\boxed{|x|=\frac\pi2-\frac4\pi\left(\cos x+\frac{\cos3x}{3^2}+\frac{\cos5x}{5^2}+\cdots\right)}\]</div></div>
+<div class="example"><h3>Contoh 4 — Fungsi dengan periode umum</h3><p>Suatu fungsi periodik memiliki periode \(T=4\). Tuliskan frekuensi sudut dasarnya dan bentuk umum deret Fourier-nya.</p><b>Penyelesaian</b><p>Frekuensi dasar \(f_0=1/T=1/4\) Hz dan frekuensi sudut dasar \(\omega_0=2\pi/T=\pi/2\) rad/s. Bentuk deretnya:</p><div class="math">\[f(t)=\frac{a_0}{2}+\sum_{n=1}^{\infty}\left[a_n\cos\left(\frac{n\pi t}{2}\right)+b_n\sin\left(\frac{n\pi t}{2}\right)\right].\]</div><p>Contoh ini menunjukkan bahwa argumen harmonik harus disesuaikan dengan periode. Rumus \(\cos nx\) dan \(\sin nx\) hanya bentuk khusus ketika periodenya \(2\pi\).</p></div>
+</section>
+<!-- ========================================================= -->
+<!-- SECTION 4: KEGIATAN BELAJAR 3 (HALF-RANGE & ORTOGONALITAS)-->
+<!-- ========================================================= -->
+<section class="module-section hidden space-y-8" id="sec-kb3">
+<div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-xs space-y-6">
+<div class="border-b border-slate-100 pb-4">
+<span class="text-xs font-bold uppercase tracking-wider text-sky-600">Kegiatan Belajar 3</span>
+<h2 class="text-2xl font-extrabold text-navy-900 mt-1">Ortogonalitas &amp; Ekspansi Setengah Jangkauan (Half-Range)</h2>
+<p class="text-xs sm:text-sm text-slate-500 mt-1">Materi pengayaan sistematis berdasarkan identifikasi kebutuhan responden pada angket terbuka.</p>
+</div>
+<!-- 3.1 Ortogonalitas -->
+<div class="space-y-3">
+<h3 class="text-lg font-bold text-navy-900">3.1 Mengapa Rumus Koefisien Fourier Berbentuk Integral? (Sifat Ortogonalitas)</h3>
+<p class="text-sm text-slate-700 leading-relaxed">
+                Dalam fisika dan aljabar vektor, dua vektor dikatakan <strong>ortogonal (saling tegak lurus)</strong> jika hasil kali titiknya sama dengan nol. Himpunan fungsi $\left\{1, \cos\left(\frac{n\pi x}{l}\right), \sin\left(\frac{n\pi x}{l}\right)\right\}$ bersifat saling ortogonal pada interval $[-l, l]$:
+              </p>
+<div class="grid md:grid-cols-3 gap-3 text-xs">
+<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  $$\int_{-l}^{l} \cos\left(\frac{m\pi x}{l}\right)\cos\left(\frac{n\pi x}{l}\right)dx = \begin{cases} 0, &amp; m \neq n \\ l, &amp; m = n \end{cases}$$
+                </div>
+<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  $$\int_{-l}^{l} \sin\left(\frac{m\pi x}{l}\right)\sin\left(\frac{n\pi x}{l}\right)dx = \begin{cases} 0, &amp; m \neq n \\ l, &amp; m = n \end{cases}$$
+                </div>
+<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  $$\int_{-l}^{l} \sin\left(\frac{m\pi x}{l}\right)\cos\left(\frac{n\pi x}{l}\right)dx = 0 \quad (\forall m, n)$$
+                </div>
+</div>
+<p class="text-xs sm:text-sm text-slate-600">
+                Sifat ortogonalitas inilah yang bertindak seperti "penyaring frekuensi": saat kita mengalikan $f(x)$ dengan $\cos\left(\frac{n\pi x}{l}\right)$ lalu mengintegralkannya, semua suku lain lenyap menjadi nol kecuali suku ke-$n$ yang dicari!
+              </p>
+</div>
+<!-- 3.2 Half-Range Expansion -->
+<div class="space-y-4 pt-3 border-t border-slate-100">
+<h3 class="text-lg font-bold text-navy-900">3.2 Ekspansi Setengah Jangkauan (Half-Range Expansion)</h3>
+<p class="text-sm text-slate-700 leading-relaxed">
+                Dalam persoalan fisika seperti dawai gitar yang dipetik sepanjang panjang $L$ atau batang logam sepanjang $L$, fungsi $f(x)$ hanya didefinisikan pada setengah interval <strong>$0 &lt; x &lt; l$</strong>. Kita bebas memperluas fungsi tersebut ke $[-l, 0]$ menjadi genap atau ganjil sesuai syarat batas fisika yang diinginkan:
+              </p>
+<div class="grid md:grid-cols-2 gap-5">
+<div class="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+<h4 class="font-bold text-emerald-950 text-base">A. Deret Kosinus Setengah Jangkauan</h4>
+<p class="text-xs text-slate-700">Mencerminkan fungsi secara <strong>genap</strong> ke $[-l, 0]$, sehingga hanya mengandung suku kosinus:</p>
+<div class="p-3 rounded-xl bg-white border border-emerald-200 text-xs space-y-1.5">
+                    $$f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} a_n \cos\left(\frac{n\pi x}{l}\right)$$
+                    $$a_0 = \frac{2}{l}\int_{0}^{l} f(x)\,dx, \quad a_n = \frac{2}{l}\int_{0}^{l} f(x)\cos\left(\frac{n\pi x}{l}\right)dx$$
+                  </div>
+</div>
+<div class="p-5 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+<h4 class="font-bold text-sky-950 text-base">B. Deret Sinus Setengah Jangkauan</h4>
+<p class="text-xs text-slate-700">Mencerminkan fungsi secara <strong>ganjil</strong> ke $[-l, 0]$, sehingga hanya mengandung suku sinus:</p>
+<div class="p-3 rounded-xl bg-white border border-sky-200 text-xs space-y-1.5">
+                    $$f(x) = \sum_{n=1}^{\infty} b_n \sin\left(\frac{n\pi x}{l}\right)$$
+                    $$b_n = \frac{2}{l}\int_{0}^{l} f(x)\sin\left(\frac{n\pi x}{l}\right)dx$$
+                  </div>
+</div>
+</div>
+<!-- Contoh Soal Half-Range -->
+<div class="rounded-2xl border border-slate-200 overflow-hidden mt-4">
+<div class="bg-navy-900 text-white p-4">
+<span class="px-2 py-0.5 rounded bg-emerald-400 text-navy-950 text-[11px] font-bold">CONTOH SOAL HALF-RANGE • KASUS FISIKA DAWAI</span>
+<p class="text-sm font-medium mt-2">
+                    Nyatakan fungsi $f(x) = x$ pada interval $0 &lt; x &lt; 2$ ke dalam bentuk <strong>Deret Sinus Setengah Jangkauan</strong>.
+                  </p>
+</div>
+<div class="p-5 bg-slate-50 space-y-3 text-xs sm:text-sm">
+<p><strong>Penyelesaian Terperinci:</strong></p>
+<p>1. Diketahui batas atas $l = 2$, dan kita diminta menyusun Deret Sinus, maka $a_0 = 0$ dan $a_n = 0$.</p>
+<p>2. Hitung koefisien $b_n$ menggunakan batas $[0, 2]$:</p>
+<div class="bg-white p-3.5 rounded-xl border border-slate-200">
+                    $$b_n = \frac{2}{2} \int_{0}^{2} x \sin\left(\frac{n\pi x}{2}\right) dx = \left[ -\frac{2x}{n\pi}\cos\left(\frac{n\pi x}{2}\right) + \frac{4}{n^2\pi^2}\sin\left(\frac{n\pi x}{2}\right) \right]_{0}^{2}$$
+                    $$b_n = -\frac{4}{n\pi}\cos(n\pi) + 0 - 0 = \frac{4(-1)^{n+1}}{n\pi}$$
+                  </div>
+<p>3. Sehingga ekspansi Deret Sinus Setengah Jangkauannya adalah:</p>
+<div class="bg-sky-50 p-3.5 rounded-xl border border-sky-200 font-semibold text-navy-900">
+                    $$f(x) = \frac{4}{\pi} \sum_{n=1}^{\infty} \frac{(-1)^{n+1}}{n} \sin\left(\frac{n\pi x}{2}\right) = \frac{4}{\pi}\left( \sin\frac{\pi x}{2} - \frac{1}{2}\sin\pi x + \frac{1}{3}\sin\frac{3\pi x}{2} - \dots \right)$$
+                  </div>
+</div>
+</div>
+</div>
+</div>
+<h2>6. Deret Fourier pada Interval Umum dan Ekspansi Setengah Jangkauan</h2><h3>6.1 Interval umum \([-L,L]\)</h3><p>Jika satu periode fungsi adalah \(2L\), frekuensi sudut dasarnya \(\pi/L\). Bentuk deret Fourier menjadi:</p><div class="math">\[f(x)\sim\frac{a_0}{2}+\sum_{n=1}^{\infty}\left[a_n\cos\left(\frac{n\pi x}{L}\right)+b_n\sin\left(\frac{n\pi x}{L}\right)\right].\]</div><div class="math">\[a_0=\frac1L\int_{-L}^{L}f(x)dx,\quad a_n=\frac1L\int_{-L}^{L}f(x)\cos\left(\frac{n\pi x}{L}\right)dx,\]</div><div class="math">\[b_n=\frac1L\int_{-L}^{L}f(x)\sin\left(\frac{n\pi x}{L}\right)dx.\]</div><p>Rumus ini penting ketika periode fungsi bukan \(2\pi\), misalnya simpangan pada tali dengan panjang tertentu atau sinyal dengan periode waktu tertentu.</p><h3>6.2 Ekspansi setengah jangkauan</h3><p>Dalam beberapa persoalan, fungsi hanya diketahui pada interval \(0&lt;x&lt;L\). Agar dapat menggunakan deret Fourier, fungsi diperluas secara periodik dengan periode \(2L\). Ada dua pilihan perluasan yang umum.</p><h4>Deret kosinus setengah jangkauan</h4><p>Fungsi diperluas secara genap ke interval negatif. Hasilnya hanya mengandung kosinus:</p><div class="math">\[f(x)\sim\frac{a_0}{2}+\sum_{n=1}^{\infty}a_n\cos\left(\frac{n\pi x}{L}\right),\]</div><div class="math">\[a_0=\frac2L\int_0^L f(x)dx,\qquad a_n=\frac2L\int_0^L f(x)\cos\left(\frac{n\pi x}{L}\right)dx.\]</div><h4>Deret sinus setengah jangkauan</h4><p>Fungsi diperluas secara ganjil. Hasilnya hanya mengandung sinus:</p><div class="math">\[f(x)\sim\sum_{n=1}^{\infty}b_n\sin\left(\frac{n\pi x}{L}\right),\qquad b_n=\frac2L\int_0^L f(x)\sin\left(\frac{n\pi x}{L}\right)dx.\]</div><div class="example"><b>Contoh singkat:</b> Untuk \(f(x)=x\) pada \(0&lt;x&lt;\pi\), deret sinus setengah jangkauannya memiliki koefisien \(b_n=2(-1)^{n+1}/n\), sehingga \(x=2(\sin x-\frac12\sin2x+\frac13\sin3x-\cdots)\) pada interval tersebut.</div><h3>6.3 Memilih perluasan</h3><p>Gunakan perluasan genap ketika representasi kosinus lebih sesuai dengan syarat batas atau sifat persoalan. Gunakan perluasan ganjil ketika representasi sinus lebih sesuai. Dalam persoalan fisika matematis, pemilihan ini sering berkaitan dengan syarat batas, misalnya simpangan pada ujung tali yang terikat.</p><h2>7. Bentuk Eksponensial Kompleks Deret Fourier</h2><h3>7.1 Dasar rumus Euler</h3><p>Hubungan antara fungsi eksponensial kompleks dan fungsi trigonometri dinyatakan oleh rumus Euler:</p><div class="math">\[e^{i\theta}=\cos\theta+i\sin\theta,\qquad e^{-i\theta}=\cos\theta-i\sin\theta.\]</div><p>Dari hubungan tersebut, sinus dan kosinus dapat dinyatakan dalam bentuk eksponensial. Bentuk ini membuat penulisan dan manipulasi deret harmonik lebih ringkas, khususnya dalam analisis sinyal.</p><h3>7.2 Bentuk kompleks pada periode \(2\pi\)</h3><div class="math">\[f(x)\sim\sum_{n=-\infty}^{\infty}c_ne^{inx},\qquad c_n=\frac1{2\pi}\int_{-\pi}^{\pi}f(x)e^{-inx}\,dx.\]</div><p>Koefisien kompleks berhubungan dengan koefisien trigonometri melalui:</p><div class="math">\[c_0=\frac{a_0}{2},\qquad c_n=\frac{a_n-ib_n}{2},\qquad c_{-n}=\frac{a_n+ib_n}{2}\quad(n\geq1).\]</div><p>Untuk fungsi real, koefisien memenuhi hubungan konjugat kompleks \(c_{-n}=c_n^*\). Hal ini memastikan hasil penjumlahan deret tetap bernilai real.</p><h3>7.3 Bentuk kompleks untuk periode \(T\)</h3><div class="math">\[f(t)\sim\sum_{n=-\infty}^{\infty}c_ne^{in\omega_0t},\qquad \omega_0=\frac{2\pi}{T},\]</div><div class="math">\[c_n=\frac1T\int_{t_0}^{t_0+T}f(t)e^{-in\omega_0t}\,dt.\]</div><p>Interval integrasi dapat berupa interval satu periode mana pun, selama integral dilakukan sepanjang satu periode penuh dan fungsi memenuhi syarat integrabilitas yang diperlukan.</p><h2>8. Identitas Parseval dan Penerapan dalam Fisika</h2><h3>8.1 Identitas Parseval</h3><p>Identitas Parseval menghubungkan integral kuadrat fungsi dengan jumlah kuadrat koefisien Fourier. Untuk bentuk trigonometri pada interval \([-\pi,\pi]\):</p><div class="math">\[\boxed{\frac1\pi\int_{-\pi}^{\pi}[f(x)]^2dx=\frac{a_0^2}{2}+\sum_{n=1}^{\infty}(a_n^2+b_n^2)}\]</div><p>Secara konseptual, persamaan ini menyatakan bahwa ukuran kuadrat total fungsi dapat dihitung melalui kontribusi seluruh harmoniknya. Dalam konteks sinyal, hubungan tersebut berkaitan dengan distribusi energi atau daya di antara komponen frekuensi, dengan memperhatikan definisi normalisasi yang digunakan.</p><div class="example"><b>Contoh penggunaan Parseval:</b> Dari deret Fourier \(f(x)=x\) pada \((-\pi,\pi)\), diperoleh \(a_0=a_n=0\) dan \(b_n=2(-1)^{n+1}/n\). Substitusikan ke Parseval:</div><div class="math">\[\frac1\pi\int_{-\pi}^{\pi}x^2dx=\sum_{n=1}^{\infty}\frac4{n^2}.\]</div><p>Integral di ruas kiri adalah \(2\pi^2/3\), sehingga \(2\pi^2/3=4\sum_{n=1}^{\infty}1/n^2\). Dengan demikian:</p><div class="math">\[\boxed{\sum_{n=1}^{\infty}\frac1{n^2}=\frac{\pi^2}{6}}.\]</div><h3>8.2 Penerapan dalam fisika</h3><h4>Analisis bunyi</h4><p>Bunyi periodik dapat diuraikan menjadi frekuensi dasar dan harmonik. Perbedaan kekuatan harmonik berkontribusi terhadap perbedaan timbre atau warna bunyi, meskipun nada dasar yang dimainkan sama.</p><h4>Arus dan tegangan bolak-balik</h4><p>Gelombang arus atau tegangan yang tidak berbentuk sinus murni dapat diuraikan menjadi komponen harmonik. Analisis ini membantu memahami harmonisa pada sistem tenaga dan respons rangkaian terhadap frekuensi berbeda.</p><h4>Getaran mekanik</h4><p>Gerak periodik yang bentuknya kompleks dapat dinyatakan sebagai gabungan mode harmonik. Representasi ini berguna untuk mengidentifikasi komponen frekuensi yang dominan pada sistem bergetar.</p><h4>Pemrosesan sinyal</h4><p>Representasi Fourier menjadi dasar untuk mempelajari kandungan frekuensi suatu sinyal. Dengan mengetahui koefisiennya, karakteristik periodik sinyal dapat dianalisis pada domain frekuensi.</p></section>
+<!-- ========================================================= -->
+<!-- SECTION 5: KEGIATAN BELAJAR 4 (LAB VISUALISASI SN(X))     -->
+<!-- ========================================================= -->
+<section class="module-section hidden space-y-8" id="sec-kb4"><h2>5. Konvergensi Deret Fourier dan Fenomena Gibbs</h2><h3>5.1 Jumlah parsial</h3><p>Deret Fourier tak hingga tidak dapat dijumlahkan seluruhnya dalam perhitungan numerik. Karena itu, digunakan jumlah parsial sampai harmonik ke-\(N\):</p><div class="math">\[S_N(x)=\frac{a_0}{2}+\sum_{n=1}^{N}(a_n\cos nx+b_n\sin nx).\]</div><p>Jumlah parsial merupakan pendekatan fungsi menggunakan sejumlah harmonik terbatas. Semakin banyak suku yang ditambahkan, bentuk pendekatan umumnya semakin mendekati fungsi asal pada bagian yang kontinu.</p><h3>5.2 Nilai deret pada titik kontinu dan diskontinu</h3><p>Untuk fungsi periodik yang memenuhi kondisi keteraturan yang sesuai (misalnya fungsi sepotong-sepotong kontinu dan memiliki jumlah ekstrem lokal terbatas pada satu periode), deret Fourier konvergen pada titik kontinu menuju nilai fungsi. Pada titik loncatan, deret konvergen menuju rata-rata limit kiri dan limit kanan:</p><div class="math">\[S(x_0)=\frac{f(x_0^-)+f(x_0^+)}2.\]</div><p>Dengan demikian, jika gelombang persegi meloncat dari -1 ke 1, nilai deret tepat di titik loncatan adalah 0, bukan salah satu nilai sisi.</p><h3>5.3 Fenomena Gibbs</h3><p>Ketika jumlah harmonik untuk mendekati fungsi yang memiliki loncatan ditambah, osilasi di sekitar titik diskontinuitas menjadi semakin sempit. Namun, tinggi overshoot maksimum tidak menghilang sepenuhnya; fenomena ini dikenal sebagai fenomena Gibbs. Fenomena tersebut bukan kesalahan perhitungan, melainkan sifat pendekatan deret Fourier di sekitar loncatan.</p><div class="note">Saat membaca grafik, bedakan dua hal: peningkatan jumlah harmonik memperbaiki pendekatan pada sebagian besar interval, tetapi tidak menghilangkan overshoot di sekitar diskontinuitas.</div>
+<div class="bg-white rounded-2xl p-6 sm:p-8 border-2 border-sky-300 shadow-lg space-y-6">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+<div>
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-100 text-sky-800">
+<i class="w-3.5 h-3.5" data-lucide="activity"></i>
+                  Kegiatan Belajar 4 • Laboratorium Visualisasi Interaktif
+                </span>
+<h2 class="text-2xl font-extrabold text-navy-900 mt-1">Konvergensi Jumlah Parsial $S_N(x)$ &amp; Dekomposisi Sinyal</h2>
+<p class="text-xs sm:text-sm text-slate-600 mt-1">
+                  Amati bagaimana penjumlahan suku-suku sinus dan kosinus $S_N(x) = \frac{a_0}{2} + \sum_{n=1}^N \left[a_n\cos\left(\frac{n\pi x}{l}\right) + b_n\sin\left(\frac{n\pi x}{l}\right)\right]$ membentuk gelombang periodik nyata!
+                </p>
+</div>
+</div>
+<!-- Control Panel -->
+<div class="grid md:grid-cols-12 gap-4 bg-navy-950 text-white p-5 rounded-2xl shadow-inner">
+<!-- Wave Selector -->
+<div class="md:col-span-5">
+<label class="block text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">1. Pilih Gelombang Periodik:</label>
+<select class="w-full p-2.5 rounded-xl bg-navy-800 border border-navy-700 text-white text-xs sm:text-sm font-semibold focus:outline-hidden focus:ring-2 focus:ring-sky-400" id="fourierWaveSelect" onchange="changeFourierWave()">
+<option value="square">1. Gelombang Persegi (Square Wave)</option>
+<option value="sawtooth">2. Gelombang Gigi Gergaji (Sawtooth Wave)</option>
+<option value="triangle">3. Gelombang Segitiga (Triangle Wave)</option>
+<option value="rectifier">4. Penyearah Gelombang Penuh (Full-Wave Rectifier)</option>
+</select>
+</div>
+<!-- Slider N -->
+<div class="md:col-span-4">
+<div class="flex justify-between items-center mb-2">
+<label class="text-xs font-bold text-sky-300 uppercase tracking-wider">2. Jumlah Suku ($N$):</label>
+<span class="px-2.5 py-0.5 rounded-md bg-sky-500 text-navy-950 font-mono font-extrabold text-sm" id="fourierNDisplay">N = 3</span>
+</div>
+<input class="w-full" id="fourierNSlider" max="30" min="1" oninput="updateFourierLab()" step="1" type="range" value="3"/>
+<div class="flex justify-between text-[10px] text-slate-400 mt-1">
+<span>N = 1 (Dasar)</span>
+<span>N = 15</span>
+<span>N = 30 (Akurat)</span>
+</div>
+</div>
+<!-- Auto Play Button -->
+<div class="md:col-span-3 flex items-end">
+<button class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-lg" id="autoPlayBtn" onclick="toggleFourierAutoPlay()">
+<i class="w-4 h-4" data-lucide="play" id="autoPlayIcon"></i>
+<span id="autoPlayText">Tambah Suku Otomatis</span>
+</button>
+</div>
+</div>
+<!-- Dynamic Equation Display -->
+<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div>
+<span class="text-[11px] font-bold uppercase text-slate-500 block">Persamaan Jumlah Parsial Aktif ($S_N(x)$):</span>
+<div class="text-xs sm:text-sm text-navy-900 font-medium mt-1 overflow-x-auto" id="fourierEqDisplay"></div>
+</div>
+<div class="shrink-0 px-3 py-1.5 rounded-lg bg-navy-900 text-amber-400 text-xs font-bold" id="fourierWaveBadge">
+                Fungsi Ganjil ($a_0=0, a_n=0$)
+              </div>
+</div>
+<!-- Main Approximation Canvas -->
+<div class="space-y-2">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<span class="font-bold text-navy-900 flex items-center gap-1.5">
+<i class="w-4 h-4 text-sky-600" data-lucide="line-chart"></i>
+                  Grafik A: Superposisi Total $S_N(x)$ vs Fungsi Target $f(x)$
+                </span>
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-slate-700 inline-block"></span> Target $f(x)$</span>
+<span class="flex items-center gap-1.5"><span class="w-4 h-1 bg-sky-600 rounded inline-block"></span> Aproksimasi $S_N(x)$</span>
+</div>
+</div>
+<div class="canvas-container border border-slate-200 shadow-inner">
+<canvas height="310" id="fourierMainCanvas"></canvas>
+</div>
+</div>
+<!-- Individual Harmonics Decomposition Canvas -->
+<div class="space-y-2 pt-2">
+<div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+<span class="font-bold text-navy-900 flex items-center gap-1.5">
+<i class="w-4 h-4 text-amber-600" data-lucide="layers"></i>
+                  Grafik B: Dekomposisi Komponen Harmonik Individu ($n = 1, 2, 3, \dots$)
+                </span>
+<span class="text-slate-500">Menampilkan hingga 5 harmonik aktif pertama yang membentuk sinyal di atas</span>
+</div>
+<div class="canvas-container border border-slate-200 bg-slate-50">
+<canvas height="200" id="fourierHarmonicsCanvas"></canvas>
+</div>
+</div>
+<!-- Physics Insight Box (Gibbs Phenomenon & Convergence) -->
+<div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-slate-700 leading-relaxed" id="fourierPhysicsNote">
+<strong>Catatan Fisika (Fenomena Gibbs):</strong> Perhatikan pada Gelombang Persegi saat $N$ diperbesar hingga $30$. Kurva $S_N(x)$ semakin berimpit dengan bentuk persegi, namun di sekitar titik loncatan diskontinu ($x = 0, \pm \pi$) selalu muncul "tanduk" kecil (*overshoot* sekitar 9%). Dalam fisika gelombang, ini dikenal sebagai <strong>Fenomena Gibbs</strong>.
+            </div>
+</div>
+</section>
+<!-- ========================================================= -->
+<!-- SECTION 6: EVALUASI & LATIHAN MANDIRI INTERAKTIF          -->
+<!-- ========================================================= -->
+<section class="module-section hidden space-y-8" id="sec-evaluasi"><h2>Evaluasi Pembelajaran — 10 Soal Bertingkat</h2><p>Kerjakan secara berurutan. Soal 1–3 menguji konsep dan penerapan langsung, soal 4–6 memerlukan perhitungan koefisien, sedangkan soal 7–10 memerlukan penggabungan beberapa konsep. Coba kerjakan terlebih dahulu sebelum membuka pembahasan.</p>
+<div class="question"><span class="level">Tingkat mudah · Soal 1</span><h3>Menentukan periode dan frekuensi</h3><p>Sebuah sinyal dinyatakan oleh \(f(t)=3\cos(8\pi t)-2\sin(8\pi t)\). Tentukan frekuensi sudut dasar, frekuensi, dan periodenya.</p><details><summary>Lihat pembahasan</summary><p>Kedua komponen memiliki frekuensi sudut sama, yaitu \(\omega_0=8\pi\) rad/s. Maka \(f_0=\omega_0/(2\pi)=4\) Hz dan \(T=1/f_0=1/4\) s.</p></details></div>
+<div class="question"><span class="level">Tingkat mudah · Soal 2</span><h3>Mengenali simetri fungsi</h3><p>Tentukan apakah \(f(x)=x^3-2x\) merupakan fungsi genap, ganjil, atau tidak keduanya. Jelaskan koefisien Fourier mana yang otomatis bernilai nol jika fungsi dikembangkan pada interval simetris \([-L,L]\).</p><details><summary>Lihat pembahasan</summary><p>\(f(-x)=-x^3+2x=-(x^3-2x)=-f(x)\), sehingga fungsi ganjil. Akibatnya \(a_0=0\) dan semua \(a_n=0\); hanya koefisien sinus \(b_n\) yang mungkin tidak nol.</p></details></div>
+<div class="question"><span class="level">Tingkat mudah · Soal 3</span><h3>Menentukan nilai deret di titik loncatan</h3><p>Suatu fungsi periodik memiliki limit kiri 2 dan limit kanan 6 pada \(x=x_0\). Menurut aturan konvergensi Fourier, ke nilai berapakah deret Fourier konvergen di titik tersebut?</p><details><summary>Lihat pembahasan</summary><p>Di titik diskontinuitas, deret menuju rata-rata limit kiri dan kanan: \((2+6)/2=4\).</p></details></div>
+<div class="question"><span class="level">Tingkat sedang · Soal 4</span><h3>Koefisien fungsi genap</h3><p>Tentukan tiga komponen pertama deret Fourier fungsi \(f(x)=|x|\) pada \(-\pi&lt;x&lt;\pi\). Tunjukkan nilai \(a_0\), \(a_1\), \(a_2\), dan \(a_3\).</p><details><summary>Lihat pembahasan</summary><p>Fungsi genap, sehingga \(b_n=0\). Diperoleh \(a_0=\pi\), dan \(a_n=2[(-1)^n-1]/(\pi n^2)\). Maka \(a_1=-4/\pi\), \(a_2=0\), dan \(a_3=-4/(9\pi)\). Deret dimulai \(|x|=\pi/2-(4/\pi)\cos x-(4/(9\pi))\cos3x-\cdots\).</p></details></div>
+<div class="question"><span class="level">Tingkat sedang · Soal 5</span><h3>Deret Fourier fungsi ganjil</h3><p>Untuk \(f(x)=x\) pada \(-\pi&lt;x&lt;\pi\), hitung koefisien \(b_n\) dengan integrasi parsial dan tuliskan deret Fourier-nya.</p><details><summary>Lihat pembahasan</summary><p>Karena fungsi ganjil, \(a_0=a_n=0\). \(b_n=(2/\pi)\int_0^\pi x\sin(nx)dx\). Integrasi parsial menghasilkan \(b_n=2(-1)^{n+1}/n\). Jadi \(x=2(\sin x-\sin2x/2+\sin3x/3-\cdots)\).</p></details></div>
+<div class="question"><span class="level">Tingkat sedang · Soal 6</span><h3>Deret setengah jangkauan</h3><p>Fungsi \(f(x)=x\) diketahui pada \(0&lt;x&lt;L\). Tentukan koefisien deret sinus setengah jangkauan dan tuliskan bentuk deretnya.</p><details><summary>Lihat pembahasan</summary><p>\(b_n=(2/L)\int_0^L x\sin(n\pi x/L)dx\). Dengan integrasi parsial diperoleh \(b_n=2L(-1)^{n+1}/(n\pi)\). Maka \(x=(2L/\pi)\sum_{n=1}^{\infty}(-1)^{n+1}\sin(n\pi x/L)/n\) pada \(0&lt;x&lt;L\).</p></details></div>
+<div class="question"><span class="level">Tingkat sulit · Soal 7</span><h3>Fungsi potongan dan koefisien Fourier</h3><p>Diberikan fungsi periodik berperiode \(2\pi\): \(f(x)=0\) untuk \(-\pi&lt;x&lt;0\) dan \(f(x)=1\) untuk \(0&lt;x&lt;\pi\). Tentukan \(a_0\), \(a_n\), dan \(b_n\), kemudian susun deretnya.</p><details><summary>Lihat pembahasan</summary><p>\(a_0=(1/\pi)\int_0^\pi1\,dx=1\). Untuk \(a_n\), \((1/\pi)\int_0^\pi\cos(nx)dx=0\). Untuk \(b_n\), \((1/\pi)\int_0^\pi\sin(nx)dx=[1-(-1)^n]/(n\pi)\). Jadi \(b_n=2/(n\pi)\) untuk n ganjil dan nol untuk n genap. Deretnya \(f(x)\sim1/2+(2/\pi)(\sin x+\sin3x/3+\cdots)\).</p></details></div>
+<div class="question"><span class="level">Tingkat sulit · Soal 8</span><h3>Periode umum</h3><p>Suatu fungsi periodik didefinisikan pada \(-2&lt;t&lt;2\) dengan satu periode \(T=4\). Tuliskan rumus koefisien Fourier yang benar untuk fungsi tersebut. Jelaskan mengapa penggunaan \(\cos(nt)\) dan \(\sin(nt)\) tidak tepat secara umum.</p><details><summary>Lihat pembahasan</summary><p>Di sini \(L=2\), sehingga frekuensi sudut dasar \(\omega_0=\pi/2\). Bentuk deretnya \(f(t)=a_0/2+\sum[a_n\cos(n\pi t/2)+b_n\sin(n\pi t/2)]\), dengan \(a_0=(1/2)\int_{-2}^{2}f(t)dt\), \(a_n=(1/2)\int_{-2}^{2}f(t)\cos(n\pi t/2)dt\), dan rumus serupa untuk \(b_n\). Bentuk \(\cos(nt)\) memiliki periode dasar \(2\pi\), bukan 4.</p></details></div>
+<div class="question"><span class="level">Tingkat sulit · Soal 9</span><h3>Koefisien kompleks</h3><p>Suatu fungsi real memiliki koefisien trigonometri \(a_2=4\) dan \(b_2=-6\). Tentukan koefisien kompleks \(c_2\) dan \(c_{-2}\), lalu periksa hubungan konjugatnya.</p><details><summary>Lihat pembahasan</summary><p>Dengan \(c_n=(a_n-ib_n)/2\), diperoleh \(c_2=(4- i(-6))/2=2+3i\). Selanjutnya \(c_{-2}=(a_2+ib_2)/2=(4-6i)/2=2-3i\). Benar bahwa \(c_{-2}=c_2^*\), sesuai sifat fungsi real.</p></details></div>
+<div class="question"><span class="level">Tingkat sulit · Soal 10</span><h3>Identitas Parseval</h3><p>Gunakan deret Fourier \(f(x)=x\) pada \(-\pi&lt;x&lt;\pi\) untuk menurunkan nilai jumlah tak hingga \(\sum_{n=1}^{\infty}1/n^2\). Tunjukkan substitusi koefisien ke identitas Parseval.</p><details><summary>Lihat pembahasan</summary><p>Untuk \(f(x)=x\), \(a_0=a_n=0\) dan \(b_n=2(-1)^{n+1}/n\). Parseval memberi \((1/\pi)\int_{-\pi}^{\pi}x^2dx=\sum b_n^2=4\sum1/n^2\). Integral bernilai \(2\pi^3/3\), sehingga ruas kiri setelah dibagi \(\pi\) adalah \(2\pi^2/3\). Maka \(2\pi^2/3=4\sum1/n^2\), sehingga \(\sum1/n^2=\pi^2/6\).</p></details></div>
+</section>
+<!-- SECTION: DAFTAR PUSTAKA -->
+<section class="module-section hidden space-y-6" id="sec-referensi"><h2>Glosarium</h2><div class="tablewrap"><table><tbody><tr><th>Fungsi periodik</th><td>Fungsi yang nilainya berulang setelah pergeseran sebesar periode tertentu.</td></tr><tr><th>Periode (T)</th><td>Panjang satu siklus penuh fungsi.</td></tr><tr><th>Frekuensi dasar</th><td>Banyak siklus dalam satu satuan waktu, yaitu \(1/T\).</td></tr><tr><th>Harmonik</th><td>Komponen sinusoidal dengan frekuensi kelipatan bulat frekuensi dasar.</td></tr><tr><th>Koefisien Fourier</th><td>Bilangan yang menentukan kontribusi tiap komponen sinus dan kosinus.</td></tr><tr><th>Ortogonalitas</th><td>Sifat dua fungsi yang hasil kali integralnya nol pada interval tertentu.</td></tr><tr><th>Jumlah parsial</th><td>Penjumlahan terbatas sampai harmonik ke-N.</td></tr><tr><th>Fenomena Gibbs</th><td>Osilasi dan overshoot di sekitar titik loncatan pada pendekatan Fourier.</td></tr><tr><th>Ekspansi setengah jangkauan</th><td>Representasi fungsi pada setengah interval melalui perluasan genap atau ganjil.</td></tr><tr><th>Identitas Parseval</th><td>Hubungan antara integral kuadrat fungsi dan jumlah kuadrat koefisien Fourier.</td></tr></tbody></table></div><h2>Daftar Pustaka</h2><ol class="ref"><li>Boas, M. L. (2006). <i>Mathematical Methods in the Physical Sciences</i> (3rd ed.). John Wiley &amp; Sons. </li><li>Massachusetts Institute of Technology. (2011). <i>Fourier Series: Basics</i> dan <i>Operations on Fourier Series</i>. MIT OpenCourseWare, 18.03SC Differential Equations..</li><li>Massachusetts Institute of Technology. (2024). <i>Topics in Fourier Analysis: Lecture 01—Basic Theory of Fourier Series; Lecture 02—The Gibbs Phenomenon</i>. MIT OpenCourseWare, RES.18-015..</li><li>Walet, S. (n.d.). <i>Fourier Series for Even and Odd Functions</i>. Mathematics LibreTexts..</li><li>Tang, K. T. (2007). <i>Mathematical Methods for Engineers and Scientists: Vol. 3</i>. Springer. </li></ol></section>
+<!-- BOTTOM PREV / NEXT NAVIGATION -->
+<div class="mt-10 pt-6 border-t border-slate-200 flex items-center justify-between gap-4">
+<button class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-navy-900 font-semibold text-sm transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none shadow-2xs" id="prevBtn" onclick="navigatePrev()">
+<i class="w-4 h-4" data-lucide="arrow-left"></i>
+<span>Sebelumnya</span>
+</button>
+<span class="text-xs font-semibold text-slate-500 hidden sm:inline" id="footerStepIndicator">
+            Bagian 1 dari 7
+          </span>
+<button class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold text-sm transition flex items-center gap-2 disabled:opacity-40 disabled:pointer-events-none shadow-md" id="nextBtn" onclick="navigateNext()">
+<span>Selanjutnya</span>
+<i class="w-4 h-4" data-lucide="arrow-right"></i>
+</button>
+</div>
+</main>
+</div>
+</div>
+<!-- ========================================================= -->
+<!-- JAVASCRIPT LOGIC: NAVIGATION, KATEX, CANVASES & QUIZ      -->
+<!-- ========================================================= -->
+<script>
+    // 1. SECTION & NAVIGATION STATE
+    const sections = [
+      { id: 'beranda', title: 'Deret Fourier & Representasi Fungsi Periodik', breadcrumb: 'Pendahuluan & Peta Konsep' },
+      { id: 'kb1', title: 'Fungsi Periodik, Periode (2l) & Sifat Simetri', breadcrumb: 'Kegiatan Belajar 1' },
+      { id: 'kb2', title: 'Koefisien Fourier & Strategi Perhitungan Integral', breadcrumb: 'Kegiatan Belajar 2' },
+      { id: 'kb3', title: 'Ekspansi Setengah Jangkauan & Ortogonalitas', breadcrumb: 'Kegiatan Belajar 3' },
+      { id: 'kb4', title: 'Lab Visualisasi Jumlah Parsial SN(x)', breadcrumb: 'Kegiatan Belajar 4' },
+      { id: 'evaluasi', title: 'Evaluasi & Latihan Mandiri Interaktif', breadcrumb: 'Evaluasi & Latihan' },
+      { id: 'referensi', title: 'Daftar Pustaka', breadcrumb: 'Referensi' }
+    ];
+
+    let currentSectionIndex = 0;
+    const visitedSections = new Set(['beranda']);
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+
+    function navigateTo(sectionId) {
+      const idx = sections.findIndex(s => s.id === sectionId);
+      if (idx === -1) return;
+
+      currentSectionIndex = idx;
+      visitedSections.add(sectionId);
+
+      // Hide all sections & show active
+      document.querySelectorAll('.module-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`sec-${sectionId}`).classList.remove('hidden');
+
+      // Update Header & Footer
+      document.getElementById('headerTitle').textContent = sections[idx].title;
+      document.getElementById('headerBreadcrumb').textContent = sections[idx].breadcrumb;
+      document.getElementById('footerStepIndicator').textContent = `Bagian ${idx + 1} dari ${sections.length}`;
+
+      document.getElementById('prevBtn').disabled = (idx === 0);
+      document.getElementById('nextBtn').disabled = (idx === sections.length - 1);
+
+      // Update Sidebar Active State & Progress
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const sec = btn.getAttribute('data-section');
+        const checkIcon = btn.querySelector('.check-icon');
+        if (sec === sectionId) {
+          btn.classList.remove('text-slate-300', 'hover:bg-navy-800/70', 'border-transparent');
+          btn.classList.add('bg-sky-600/20', 'text-white', 'border-sky-500/30');
+        } else {
+          btn.classList.add('text-slate-300', 'hover:bg-navy-800/70', 'border-transparent');
+          btn.classList.remove('bg-sky-600/20', 'text-white', 'border-sky-500/30');
+        }
+
+        if (visitedSections.has(sec)) {
+          checkIcon.setAttribute('data-lucide', 'check-circle-2');
+          checkIcon.classList.remove('text-slate-600');
+          checkIcon.classList.add('text-emerald-400');
+        }
+      });
+
+      const pct = Math.round((visitedSections.size / sections.length) * 100);
+      document.getElementById('progressText').textContent = `${pct}% (${visitedSections.size}/${sections.length})`;
+      document.getElementById('progressBar').style.width = `${pct}%`;
+
+      lucide.createIcons();
+
+      // Close mobile sidebar if open
+      const sidebar = document.getElementById('sidebar');
+      if (!sidebar.classList.contains('-translate-x-full') && window.innerWidth < 1024) {
+        toggleSidebar();
+      }
+
+      // Redraw canvases when section becomes visible
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        if (sectionId === 'kb1') updateSymmetrySim();
+        if (sectionId === 'kb2') drawPiecewiseCanvas();
+        if (sectionId === 'kb4') updateFourierLab();
+      }, 50);
+    }
+
+    function navigatePrev() {
+      if (currentSectionIndex > 0) navigateTo(sections[currentSectionIndex - 1].id);
+    }
+
+    function navigateNext() {
+      if (currentSectionIndex < sections.length - 1) navigateTo(sections[currentSectionIndex + 1].id);
+    }
+
+    // Helper for Retina-Ready Canvas Sizing
+    function setupHiDPICanvas(canvas) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width || canvas.parentElement.clientWidth || 600;
+      const height = parseInt(canvas.getAttribute('height')) || 300;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      return { ctx, width, height };
+    }
+
+    // =========================================================
+    // 2. GRAFIK INTERAKTIF 1: SYMMETRY & SHIFT SIMULATION (KB 1)
+    // =========================================================
+    function resetSymmetrySim() {
+      document.getElementById('symShiftX').value = 0;
+      document.getElementById('symShiftY').value = 0;
+      updateSymmetrySim();
+    }
+
+    function evalPeriodicBase(type, u) {
+      // Wrap u into [-pi, pi]
+      const twoPi = 2 * Math.PI;
+      let wrapped = ((u + Math.PI) % twoPi + twoPi) % twoPi - Math.PI;
+      if (type === 'parabola') {
+        return (wrapped * wrapped) / (Math.PI * Math.PI) * 1.6 - 0.6;
+      } else if (type === 'sawtooth') {
+        return (wrapped / Math.PI) * 1.2;
+      } else {
+        return wrapped >= 0 ? 1.0 : -1.0;
+      }
+    }
+
+    function updateSymmetrySim() {
+      const type = document.getElementById('symFuncSelect').value;
+      const shiftX = parseFloat(document.getElementById('symShiftX').value);
+      const shiftY = parseFloat(document.getElementById('symShiftY').value);
+
+      document.getElementById('symShiftXVal').textContent = `a = ${shiftX.toFixed(1)}`;
+      document.getElementById('symShiftYVal').textContent = `c = ${shiftY.toFixed(1)}`;
+
+      // Determine Symmetry Diagnosis
+      const badge = document.getElementById('symBadge');
+      const card = document.getElementById('symStatusCard');
+      const expl = document.getElementById('symExplanation');
+      const coeff = document.getElementById('symCoeffStatus');
+
+      const eps = 0.05;
+      let isEven = false;
+      let isOdd = false;
+
+      if (type === 'parabola') {
+        // Even around a = 0 (or a = ±pi) for any vertical shift c
+        if (Math.abs(shiftX) < eps) isEven = true;
+      } else if (type === 'sawtooth' || type === 'square') {
+        // Odd only when a = 0 AND c = 0
+        if (Math.abs(shiftX) < eps && Math.abs(shiftY) < eps) isOdd = true;
+      }
+
+      if (isEven) {
+        card.className = 'p-5 rounded-xl border-2 border-emerald-300 bg-emerald-50/80 space-y-3';
+        badge.className = 'px-2.5 py-1 rounded-md text-xs font-extrabold uppercase bg-emerald-600 text-white';
+        badge.textContent = 'FUNGSI GENAP (EVEN)';
+        expl.textContent = 'Grafik simetris cermin terhadap sumbu-y (f(-x) = f(x)). Pergeseran vertikal tidak merusak simetri cermin terhadap sumbu-y.';
+        coeff.innerHTML = '• a₀ ≠ 0 (Hitung 2/l ∫₀ˡ)<br>• aₙ ≠ 0 (Hitung 2/l ∫₀ˡ)<br>• <strong>bₙ = 0 (Otomatis Nol!)</strong>';
+      } else if (isOdd) {
+        card.className = 'p-5 rounded-xl border-2 border-purple-300 bg-purple-50/80 space-y-3';
+        badge.className = 'px-2.5 py-1 rounded-md text-xs font-extrabold uppercase bg-purple-600 text-white';
+        badge.textContent = 'FUNGSI GANJIL (ODD)';
+        expl.textContent = 'Grafik simetris putar terhadap titik asal (0,0) sehingga f(-x) = -f(x). Luas di kiri dan kanan sumbu-y saling meniadakan.';
+        coeff.innerHTML = '• <strong>a₀ = 0 (Otomatis Nol!)</strong><br>• <strong>aₙ = 0 (Otomatis Nol!)</strong><br>• bₙ ≠ 0 (Hitung 2/l ∫₀ˡ)';
+      } else {
+        card.className = 'p-5 rounded-xl border-2 border-amber-300 bg-amber-50/80 space-y-3';
+        badge.className = 'px-2.5 py-1 rounded-md text-xs font-extrabold uppercase bg-amber-600 text-white';
+        badge.textContent = 'TIDAK GENAP / TIDAK GANJIL';
+        expl.textContent = 'Akibat pergeseran grafik, sumbu-y tidak lagi membelah grafik secara simetris. Penyederhanaan simetri tidak dapat dipakai.';
+        coeff.innerHTML = '• a₀ ≠ 0 (Hitung ∫₋ₗˡ penuh)<br>• aₙ ≠ 0 (Hitung ∫₋ₗˡ penuh)<br>• bₙ ≠ 0 (Hitung ∫₋ₗˡ penuh)';
+      }
+
+      // Draw Canvas
+      const canvas = document.getElementById('symmetryCanvas');
+      if (!canvas) return;
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+
+      ctx.clearRect(0, 0, width, height);
+
+      const xMin = -1.6 * Math.PI;
+      const xMax = 1.6 * Math.PI;
+      const yMin = -2.5;
+      const yMax = 2.5;
+
+      const toPxX = x => ((x - xMin) / (xMax - xMin)) * width;
+      const toPxY = y => height - ((y - yMin) / (yMax - yMin)) * height;
+
+      // Grid & Period Shading [-pi, pi]
+      ctx.fillStyle = 'rgba(241, 245, 249, 0.8)';
+      ctx.fillRect(toPxX(-Math.PI), 0, toPxX(Math.PI) - toPxX(-Math.PI), height);
+
+      // Axes
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, toPxY(0)); ctx.lineTo(width, toPxY(0));
+      ctx.stroke();
+
+      // Highlight y-axis as Symmetry Mirror Line
+      ctx.strokeStyle = isEven ? '#059669' : (isOdd ? '#7C3AED' : '#D97706');
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(toPxX(0), 0); ctx.lineTo(toPxX(0), height);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Labels -pi, 0, pi
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText('-l (-π)', toPxX(-Math.PI) + 4, toPxY(0) + 15);
+      ctx.fillText('+l (+π)', toPxX(Math.PI) - 38, toPxY(0) + 15);
+      ctx.fillText('Sumbu-y (Cermin)', toPxX(0) + 6, 16);
+
+      // Plot Shifted Function
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let prevY = null;
+      for (let px = 0; px <= width; px += 2) {
+        const x = xMin + (px / width) * (xMax - xMin);
+        const y = evalPeriodicBase(type, x - shiftX) + shiftY;
+        const py = toPxY(y);
+        if (prevY !== null && Math.abs(py - prevY) > height * 0.4) {
+          ctx.moveTo(px, py);
+        } else if (px === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+        prevY = py;
+      }
+      ctx.stroke();
+    }
+
+    // =========================================================
+    // 3. GRAFIK INTERAKTIF 2: PIECEWISE INTEGRAL ANATOMY (KB 2)
+    // =========================================================
+    let currentPwIndex = 0;
+    const piecewiseExamples = [
+      {
+        title: 'Contoh A: Tangga Satuan (0 dan 1)',
+        defTex: '$$f(x) = \\begin{cases} 0, & -\\pi < x < 0 \\\\ 1, & 0 < x < \\pi \\end{cases}$$',
+        intTex: '$$a_0 = \\frac{1}{\\pi}\\left(\\color{#0284C7}{\\int_{-\\pi}^{0} 0\\,dx} + \\color{#D97706}{\\int_{0}^{\\pi} 1\\,dx}\\right) = 1$$',
+        fnLeft: x => 0,
+        fnRight: x => 1,
+        labelLeft: 'Zona 1: [-π, 0] → f(x) = 0',
+        labelRight: 'Zona 2: [0, π] → f(x) = 1'
+      },
+      {
+        title: 'Contoh B: Penyearah Setengah Gelombang',
+        defTex: '$$f(x) = \\begin{cases} 0, & -\\pi < x < 0 \\\\ \\sin(x), & 0 < x < \\pi \\end{cases}$$',
+        intTex: '$$a_0 = \\frac{1}{\\pi}\\left(\\color{#0284C7}{\\int_{-\\pi}^{0} 0\\,dx} + \\color{#D97706}{\\int_{0}^{\\pi} \\sin x\\,dx}\\right) = \\frac{2}{\\pi}$$',
+        fnLeft: x => 0,
+        fnRight: x => Math.sin(x),
+        labelLeft: 'Zona 1: [-π, 0] → f(x) = 0',
+        labelRight: 'Zona 2: [0, π] → f(x) = sin(x)'
+      },
+      {
+        title: 'Contoh C: Pulsa Ramp (0 dan x/π)',
+        defTex: '$$f(x) = \\begin{cases} 0, & -\\pi < x < 0 \\\\ x/\\pi, & 0 < x < \\pi \\end{cases}$$',
+        intTex: '$$a_0 = \\frac{1}{\\pi}\\left(\\color{#0284C7}{\\int_{-\\pi}^{0} 0\\,dx} + \\color{#D97706}{\\int_{0}^{\\pi} \\frac{x}{\\pi}\\,dx}\\right) = \\frac{1}{2}$$',
+        fnLeft: x => 0,
+        fnRight: x => x / Math.PI,
+        labelLeft: 'Zona 1: [-π, 0] → f(x) = 0',
+        labelRight: 'Zona 2: [0, π] → f(x) = x/π'
+      }
+    ];
+
+    function setPiecewiseExample(idx) {
+      currentPwIndex = idx;
+      document.querySelectorAll('.pw-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'pw-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition';
+        } else {
+          btn.className = 'pw-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        }
+      });
+
+      const item = piecewiseExamples[idx];
+      document.getElementById('pwDefBox').innerHTML = item.defTex;
+      document.getElementById('pwIntBox').innerHTML = item.intTex;
+      if (window.renderMathInElement) {
+        renderMathInElement(document.getElementById('pwDefBox'));
+        renderMathInElement(document.getElementById('pwIntBox'));
+      }
+      drawPiecewiseCanvas();
+    }
+
+    function drawPiecewiseCanvas() {
+      const canvas = document.getElementById('piecewiseCanvas');
+      if (!canvas) return;
+      const { ctx, width, height } = setupHiDPICanvas(canvas);
+      const item = piecewiseExamples[currentPwIndex];
+
+      ctx.clearRect(0, 0, width, height);
+
+      const xMin = -1.25 * Math.PI;
+      const xMax = 1.25 * Math.PI;
+      const yMin = -0.4;
+      const yMax = 1.4;
+
+      const toPxX = x => ((x - xMin) / (xMax - xMin)) * width;
+      const toPxY = y => height - ((y - yMin) / (yMax - yMin)) * height;
+
+      // Zone 1 Background [-pi, 0]
+      ctx.fillStyle = 'rgba(2, 132, 199, 0.08)';
+      ctx.fillRect(toPxX(-Math.PI), 15, toPxX(0) - toPxX(-Math.PI), toPxY(0) - 15);
+
+      // Zone 2 Shaded Area under curve [0, pi]
+      ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+      ctx.beginPath();
+      ctx.moveTo(toPxX(0), toPxY(0));
+      for (let x = 0; x <= Math.PI; x += 0.04) {
+        ctx.lineTo(toPxX(x), toPxY(item.fnRight(x)));
+      }
+      ctx.lineTo(toPxX(Math.PI), toPxY(0));
+      ctx.closePath();
+      ctx.fill();
+
+      // Axes
+      ctx.strokeStyle = '#64748B';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(0, toPxY(0)); ctx.lineTo(width, toPxY(0));
+      ctx.moveTo(toPxX(0), 0); ctx.lineTo(toPxX(0), height);
+      ctx.stroke();
+
+      // Dashed interval boundaries -pi and pi
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.beginPath();
+      ctx.moveTo(toPxX(-Math.PI), 10); ctx.lineTo(toPxX(-Math.PI), toPxY(0));
+      ctx.moveTo(toPxX(Math.PI), 10); ctx.lineTo(toPxX(Math.PI), toPxY(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Plot Left Curve [-pi, 0] (Blue)
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let x = -Math.PI; x <= 0; x += 0.05) {
+        const px = toPxX(x), py = toPxY(item.fnLeft(x));
+        x === -Math.PI ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Plot Right Curve [0, pi] (Amber/Orange)
+      ctx.strokeStyle = '#D97706';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      for (let x = 0; x <= Math.PI; x += 0.04) {
+        const px = toPxX(x), py = toPxY(item.fnRight(x));
+        x === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Annotations
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.fillStyle = '#0369A1';
+      ctx.fillText(item.labelLeft, toPxX(-Math.PI) + 10, 30);
+      ctx.fillStyle = '#B45309';
+      ctx.fillText(item.labelRight, toPxX(0) + 12, 30);
+
+      ctx.fillStyle = '#334155';
+      ctx.fillText('-l (-π)', toPxX(-Math.PI) - 14, toPxY(0) + 18);
+      ctx.fillText('0', toPxX(0) - 4, toPxY(0) + 18);
+      ctx.fillText('+l (+π)', toPxX(Math.PI) - 14, toPxY(0) + 18);
+    }
+
+    // =========================================================
+    // 4. GRAFIK INTERAKTIF 3: FOURIER PARTIAL SUM LAB (KB 4)
+    // =========================================================
+    let fourierAutoInterval = null;
+
+    function changeFourierWave() {
+      updateFourierLab();
+    }
+
+    function toggleFourierAutoPlay() {
+      const btnText = document.getElementById('autoPlayText');
+      const btnIcon = document.getElementById('autoPlayIcon');
+      const slider = document.getElementById('fourierNSlider');
+
+      if (fourierAutoInterval) {
+        clearInterval(fourierAutoInterval);
+        fourierAutoInterval = null;
+        btnText.textContent = 'Tambah Suku Otomatis';
+        btnIcon.setAttribute('data-lucide', 'play');
+        lucide.createIcons();
+      } else {
+        btnText.textContent = 'Hentikan Animasi';
+        btnIcon.setAttribute('data-lucide', 'pause');
+        lucide.createIcons();
+        fourierAutoInterval = setInterval(() => {
+          let val = parseInt(slider.value);
+          val = val >= 30 ? 1 : val + 1;
+          slider.value = val;
+          updateFourierLab();
+        }, 450);
+      }
+    }
+
+    function getFourierWaveData(waveType, x, N) {
+      const twoPi = 2 * Math.PI;
+      const w = ((x + Math.PI) % twoPi + twoPi) % twoPi - Math.PI; // [-pi, pi]
+      let target = 0;
+      let approx = 0;
+      const harmonics = [];
+
+      if (waveType === 'square') {
+        target = w >= 0 ? 1 : -1;
+        for (let n = 1; n <= N; n++) {
+          if (n % 2 === 1) {
+            const term = (4 / (n * Math.PI)) * Math.sin(n * x);
+            approx += term;
+            if (harmonics.length < 5) harmonics.push({ n, val: term, label: `n=${n}` });
+          }
+        }
+      } else if (waveType === 'sawtooth') {
+        target = w / Math.PI;
+        for (let n = 1; n <= N; n++) {
+          const sign = (n % 2 === 1) ? 1 : -1;
+          const term = (2 * sign / (n * Math.PI)) * Math.sin(n * x);
+          approx += term;
+          if (harmonics.length < 5) harmonics.push({ n, val: term, label: `n=${n}` });
+        }
+      } else if (waveType === 'triangle') {
+        target = 1 - (2 * Math.abs(w)) / Math.PI;
+        for (let n = 1; n <= N; n++) {
+          if (n % 2 === 1) {
+            const term = (8 / (n * n * Math.PI * Math.PI)) * Math.cos(n * x);
+            approx += term;
+            if (harmonics.length < 5) harmonics.push({ n, val: term, label: `n=${n}` });
+          }
+        }
+      } else if (waveType === 'rectifier') {
+        target = Math.abs(Math.sin(x));
+        approx = 2 / Math.PI;
+        for (let n = 1; n <= N; n++) {
+          const term = (-4 / (Math.PI * (4 * n * n - 1))) * Math.cos(2 * n * x);
+          approx += term;
+          if (harmonics.length < 5) harmonics.push({ n: 2 * n, val: term, label: `2n=${2*n}` });
+        }
+      }
+
+      return { target, approx, harmonics };
+    }
+
+    function updateFourierLab() {
+      const waveType = document.getElementById('fourierWaveSelect').value;
+      const N = parseInt(document.getElementById('fourierNSlider').value);
+      document.getElementById('fourierNDisplay').textContent = `N = ${N}`;
+
+      const eqDisplay = document.getElementById('fourierEqDisplay');
+      const badge = document.getElementById('fourierWaveBadge');
+      const note = document.getElementById('fourierPhysicsNote');
+
+      if (waveType === 'square') {
+        eqDisplay.innerHTML = `$$S_{${N}}(x) = \\frac{4}{\\pi} \\sum_{n=1,3,5}^{${N}} \\frac{1}{n}\\sin(nx)$$`;
+        badge.textContent = 'Fungsi Ganjil (Deret Sinus Ganjil)';
+        note.innerHTML = '<strong>Catatan Fisika (Fenomena Gibbs):</strong> Pada Gelombang Persegi, penambahan suku $N$ membuat sisi gelombang semakin curam, namun di sekitar titik loncatan diskontinu ($x = 0, \\pm\\pi$) selalu muncul <em>overshoot</em> sekitar 9% yang disebut <strong>Fenomena Gibbs</strong>.';
+      } else if (waveType === 'sawtooth') {
+        eqDisplay.innerHTML = `$$S_{${N}}(x) = \\frac{2}{\\pi} \\sum_{n=1}^{${N}} \\frac{(-1)^{n+1}}{n}\\sin(nx)$$`;
+        badge.textContent = 'Fungsi Ganjil (Semua Harmonik Sinus)';
+        note.innerHTML = '<strong>Catatan Fisika (Akustik Instrumen Gesek):</strong> Gelombang gigi gergaji mengandung seluruh harmonik bilangan bulat ($n=1,2,3,\\dots$) dengan amplitudo meluruh $1/n$, menjadi ciri khas gelombang akustik senar biola yang digesek.';
+      } else if (waveType === 'triangle') {
+        eqDisplay.innerHTML = `$$S_{${N}}(x) = \\frac{8}{\\pi^2} \\sum_{n=1,3,5}^{${N}} \\frac{1}{n^2}\\cos(nx)$$`;
+        badge.textContent = 'Fungsi Genap (Deret Kosinus Cepat)';
+        note.innerHTML = '<strong>Catatan Fisika (Konvergensi Cepat $1/n^2$):</strong> Karena Gelombang Segitiga bersifat kontinu (tidak ada lompatan vertikal), koefisiennya meluruh sangat cepat sebesar $1/n^2$. Bahkan pada $N=5$ saja kurva sudah tampak sangat mulus!';
+      } else {
+        eqDisplay.innerHTML = `$$S_{${N}}(x) = \\frac{2}{\\pi} - \\frac{4}{\\pi} \\sum_{n=1}^{${N}} \\frac{1}{4n^2 - 1}\\cos(2nx)$$`;
+        badge.textContent = 'Fungsi Genap + DC Offset (2/π)';
+        note.innerHTML = '<strong>Catatan Fisika (Rangkaian Penyearah Dioda):</strong> Mengubah sinyal AC $\\sin(x)$ menjadi sinyal searah $|\\sin(x)|$ menghasilkan suku rata-rata DC $\\frac{a_0}{2} = \\frac{2}{\\pi} \\approx 0,637$ yang digunakan pada adaptor daya elektronik.';
+      }
+
+      if (window.renderMathInElement) {
+        renderMathInElement(eqDisplay);
+        renderMathInElement(note);
+      }
+
+      // Draw Main Canvas
+      const mainCanvas = document.getElementById('fourierMainCanvas');
+      const harmCanvas = document.getElementById('fourierHarmonicsCanvas');
+      if (!mainCanvas || !harmCanvas) return;
+
+      const { ctx, width, height } = setupHiDPICanvas(mainCanvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const xMin = -2 * Math.PI;
+      const xMax = 2 * Math.PI;
+      const yMin = -1.5;
+      const yMax = 1.5;
+
+      const toPxX = x => ((x - xMin) / (xMax - xMin)) * width;
+      const toPxY = y => height - ((y - yMin) / (yMax - yMin)) * height;
+
+      // Grid lines
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.lineWidth = 1;
+      [-Math.PI, 0, Math.PI].forEach(gx => {
+        ctx.beginPath(); ctx.moveTo(toPxX(gx), 0); ctx.lineTo(toPxX(gx), height); ctx.stroke();
+      });
+      ctx.strokeStyle = '#94A3B8';
+      ctx.beginPath(); ctx.moveTo(0, toPxY(0)); ctx.lineTo(width, toPxY(0)); ctx.stroke();
+
+      // Labels
+      ctx.fillStyle = '#475569';
+      ctx.font = '600 11px Inter, sans-serif';
+      ctx.fillText('-2π', toPxX(-2 * Math.PI) + 6, toPxY(0) + 15);
+      ctx.fillText('-π', toPxX(-Math.PI) + 4, toPxY(0) + 15);
+      ctx.fillText('0', toPxX(0) + 4, toPxY(0) + 15);
+      ctx.fillText('+π', toPxX(Math.PI) + 4, toPxY(0) + 15);
+      ctx.fillText('+2π', toPxX(2 * Math.PI) - 24, toPxY(0) + 15);
+
+      // 1. Target Wave (Dashed Dark Slate)
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      let prevTargetY = null;
+      for (let px = 0; px <= width; px += 2) {
+        const x = xMin + (px / width) * (xMax - xMin);
+        const { target } = getFourierWaveData(waveType, x, 1);
+        const py = toPxY(target);
+        if (prevTargetY !== null && Math.abs(py - prevTargetY) > height * 0.45) {
+          ctx.moveTo(px, py);
+        } else if (px === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          ctx.lineTo(px, py);
+        }
+        prevTargetY = py;
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 2. Fourier Partial Sum Approximation S_N(x) (Solid Vivid Sky Blue)
+      ctx.strokeStyle = '#0284C7';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let px = 0; px <= width; px += 1.5) {
+        const x = xMin + (px / width) * (xMax - xMin);
+        const { approx } = getFourierWaveData(waveType, x, N);
+        const py = toPxY(approx);
+        px === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Draw Harmonics Decomposition Canvas
+      const hSetup = setupHiDPICanvas(harmCanvas);
+      const hCtx = hSetup.ctx, hW = hSetup.width, hH = hSetup.height;
+      hCtx.clearRect(0, 0, hW, hH);
+
+      hCtx.strokeStyle = '#CBD5E1';
+      hCtx.lineWidth = 1;
+      hCtx.beginPath(); hCtx.moveTo(0, hH / 2); hCtx.lineTo(hW, hH / 2); hCtx.stroke();
+
+      const palette = ['#EF4444', '#F59E0B', '#10B981', '#8B5CF6', '#EC4899'];
+      const sampleData = getFourierWaveData(waveType, 0, N);
+      const count = sampleData.harmonics.length;
+
+      for (let hIdx = 0; hIdx < count; hIdx++) {
+        hCtx.strokeStyle = palette[hIdx % palette.length];
+        hCtx.lineWidth = 2;
+        hCtx.beginPath();
+        for (let px = 0; px <= hW; px += 2) {
+          const x = xMin + (px / hW) * (xMax - xMin);
+          const d = getFourierWaveData(waveType, x, N);
+          const val = d.harmonics[hIdx] ? d.harmonics[hIdx].val : 0;
+          const py = (hH / 2) - (val / 1.4) * (hH / 2 - 12);
+          px === 0 ? hCtx.moveTo(px, py) : hCtx.lineTo(px, py);
+        }
+        hCtx.stroke();
+
+        // Legend pill
+        hCtx.fillStyle = palette[hIdx % palette.length];
+        hCtx.font = 'bold 11px JetBrains Mono, monospace';
+        hCtx.fillText(sampleData.harmonics[hIdx].label, 12 + hIdx * 62, 18);
+      }
+    }
+
+    // =========================================================
+    // 5. EVALUASI INTERAKTIF (6 SOAL KUIS + URAIAN)
+    // =========================================================
+    const quizQuestions = [
+      {
+        q: '1. Suatu fungsi periodik didefinisikan pada interval $-3 < x < 3$. Berapakah nilai setengah periode ($l$) yang digunakan dalam rumus koefisien Fourier?',
+        options: ['$l = 6$', '$l = 3$', '$l = \\pi$', '$l = 1,5$'],
+        correct: 1,
+        explanation: 'Panjang satu periode penuh adalah $2l = 3 - (-3) = 6$, sehingga nilai setengah periode adalah $l = 6 / 2 = 3$.'
+      },
+      {
+        q: '2. Jika grafik fungsi ganjil $f(x) = x$ digeser ke atas sejauh $2$ satuan menjadi $g(x) = x + 2$ pada $(-\\pi, \\pi)$, bagaimanakah sifat simetri dan koefisien Fouriernya?',
+        options: [
+          'Tetap fungsi ganjil sehingga $a_0 = 0$ dan $a_n = 0$',
+          'Berubah menjadi fungsi genap sehingga $b_n = 0$',
+          'Tidak genap maupun tidak ganjil; koefisien $a_0$ tidak lagi nol ($a_0 = 4$)',
+          'Semua koefisien bernilai nol'
+        ],
+        correct: 2,
+        explanation: 'Pergeseran vertikal menambah komponen rata-rata (DC offset) sebesar $2$, sehingga $g(-x) = -x + 2 \\neq -g(x)$. Fungsi tidak lagi ganjil dan suku konstan $\\frac{a_0}{2} = 2$ muncul.'
+      },
+      {
+        q: '3. Diketahui $f(x)$ adalah fungsi genap pada interval $(-l, l)$. Mengapa koefisien $b_n$ selalu bernilai nol tanpa perlu dihitung?',
+        options: [
+          'Karena perkalian $f_{\\text{genap}}(x) \\cdot \\sin(\\frac{n\\pi x}{l})$ menghasilkan fungsi ganjil yang integral simetrisnya nol',
+          'Karena fungsi kosinus selalu bernilai nol pada batas $l$',
+          'Karena $\\sin(n\\pi) = 1$ untuk setiap bilangan bulat $n$',
+          'Karena fungsi genap tidak memiliki komponen frekuensi'
+        ],
+        correct: 0,
+        explanation: 'Fungsi genap dikali fungsi ganjil ($\\sin$) menghasilkan fungsi ganjil. Integral fungsi ganjil pada batas simetris $[-l, l]$ selalu bernilai $0$.'
+      },
+      {
+        q: '4. Dalam representasi sinyal fisika dengan Deret Fourier, apa makna fisis dari suku konstanta $\\frac{a_0}{2}$?',
+        options: [
+          'Frekuensi dasar gelombang bunyi',
+          'Amplitudo harmonik tertinggi',
+          'Nilai rata-rata fungsi dalam satu periode (pergeseran vertikal / DC offset)',
+          'Kecepatan rambat gelombang'
+        ],
+        correct: 2,
+        explanation: 'Rumus $\\frac{a_0}{2} = \\frac{1}{2l}\\int_{-l}^{l} f(x)\\,dx$ tepat merupakan definisi nilai rata-rata fungsi sepanjang satu periode $2l$.'
+      },
+      {
+        q: '5. Untuk fungsi terpotong $f(x) = 0$ pada $(-\\pi, 0)$ dan $f(x) = x^2$ pada $(0, \\pi)$, bagaimanakah penulisan integral yang benar untuk mencari koefisien $a_n$?',
+        options: [
+          '$a_n = \\frac{2}{\\pi} \\int_{0}^{\\pi} x^2 \\cos(nx)\\,dx$',
+          '$a_n = \\frac{1}{\\pi} \\int_{0}^{\\pi} x^2 \\cos(nx)\\,dx$',
+          '$a_n = \\frac{1}{\\pi} \\int_{-\\pi}^{\\pi} x^2 \\cos(nx)\\,dx$',
+          '$a_n = 0$ karena fungsinya ganjil'
+        ],
+        correct: 1,
+        explanation: 'Fungsi ini tidak simetris sehingga faktor pengali di depan integral tetap $\\frac{1}{l} = \\frac{1}{\\pi}$ (bukan $\\frac{2}{\\pi}$), dan batas $[-\\pi, 0]$ bernilai $0$ sehingga tersisa $\\frac{1}{\\pi}\\int_0^\\pi x^2\\cos(nx)\\,dx$.'
+      },
+      {
+        q: '6. Apa yang terjadi pada grafik jumlah parsial $S_N(x)$ ketika jumlah suku $N$ diperbesar dari $N = 1$ menjadi $N = 25$?',
+        options: [
+          'Periode gelombang menjadi semakin pendek',
+          'Bentuk grafik $S_N(x)$ semakin mendekati bentuk fungsi periodik aslinya $f(x)$',
+          'Amplitudo gelombang membesar tak terhingga',
+          'Semua komponen kosinus menghilang'
+        ],
+        correct: 1,
+        explanation: 'Sesuai persamaan jumlah parsial $S_N(x)$, semakin banyak komponen harmonik sinus/kosinus yang dijumlahkan, semakin akurat aproksimasi kurva terhadap fungsi target $f(x)$.'
+      }
+    ];
+
+    let userAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = '';
+
+      quizQuestions.forEach((item, qIdx) => {
+        const answeredIdx = userAnswers[qIdx];
+        const isAnswered = answeredIdx !== undefined;
+
+        const qCard = document.createElement('div');
+        qCard.className = 'p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3';
+
+        let optionsHtml = '';
+        item.options.forEach((opt, oIdx) => {
+          let btnClass = 'bg-white border-slate-200 hover:border-sky-400 text-slate-800';
+          let iconHtml = `<span class="w-6 h-6 rounded-full border border-slate-300 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + oIdx)}</span>`;
+
+          if (isAnswered) {
+            if (oIdx === item.correct) {
+              btnClass = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+              iconHtml = `<span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</span>`;
+            } else if (oIdx === answeredIdx) {
+              btnClass = 'bg-rose-50 border-rose-500 text-rose-950';
+              iconHtml = `<span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shrink-0">✕</span>`;
+            } else {
+              btnClass = 'bg-white/60 border-slate-200 text-slate-400';
+            }
+          }
+
+          optionsHtml += `
+            <button onclick="selectQuizOption(${qIdx}, ${oIdx})" ${isAnswered ? 'disabled' : ''} class="w-full p-3 rounded-xl border-2 text-left text-xs sm:text-sm flex items-center gap-3 transition ${btnClass}">
+              ${iconHtml}
+              <span>${opt}</span>
+            </button>
+          `;
+        });
+
+        const feedbackHtml = isAnswered ? `
+          <div class="p-3.5 rounded-xl ${answeredIdx === item.correct ? 'bg-emerald-100/80 border border-emerald-300 text-emerald-950' : 'bg-amber-100/80 border border-amber-300 text-amber-950'} text-xs leading-relaxed">
+            <strong>${answeredIdx === item.correct ? '🎉 Jawaban Tepat!' : '💡 Pembahasan:'}</strong> ${item.explanation}
+          </div>
+        ` : '';
+
+        qCard.innerHTML = `
+          <div class="font-semibold text-sm text-navy-900 leading-relaxed">${item.q}</div>
+          <div class="grid sm:grid-cols-2 gap-2.5">${optionsHtml}</div>
+          ${feedbackHtml}
+        `;
+        container.appendChild(qCard);
+      });
+
+      // Update Score
+      let score = 0;
+      Object.keys(userAnswers).forEach(k => {
+        if (userAnswers[k] === quizQuestions[k].correct) score++;
+      });
+      document.getElementById('quizScoreDisplay').textContent = `${score} / ${quizQuestions.length}`;
+
+      if (window.renderMathInElement) {
+        renderMathInElement(container, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+    }
+
+    function selectQuizOption(qIdx, oIdx) {
+      if (userAnswers[qIdx] !== undefined) return;
+      userAnswers[qIdx] = oIdx;
+      renderQuiz();
+    }
+
+    function resetQuiz() {
+      userAnswers = {};
+      renderQuiz();
+    }
+
+    function toggleEssaySolution(id, btn) {
+      const box = document.getElementById(id);
+      const isHidden = box.classList.contains('hidden');
+      box.classList.toggle('hidden');
+      btn.querySelector('span').textContent = isHidden ? 'Sembunyikan Pembahasan' : 'Tampilkan Pembahasan Lengkap Step-by-Step';
+      if (isHidden && window.renderMathInElement) {
+        renderMathInElement(box, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ]
+        });
+      }
+    }
+
+    // =========================================================
+    // 6. INITIALIZATION ON WINDOW LOAD
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderQuiz();
+      setPiecewiseExample(0);
+    });
+
+    window.addEventListener('load', () => {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+      updateSymmetrySim();
+      drawPiecewiseCanvas();
+      updateFourierLab();
+    });
+
+    window.addEventListener('resize', () => {
+      const activeId = sections[currentSectionIndex].id;
+      if (activeId === 'kb1') updateSymmetrySim();
+      if (activeId === 'kb2') drawPiecewiseCanvas();
+      if (activeId === 'kb4') updateFourierLab();
+    });
+  </script>
+</body>
+</html>
