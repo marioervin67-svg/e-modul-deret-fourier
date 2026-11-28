@@ -76,6 +76,9 @@
     .canvas-container {
       position: relative;
       width: 100%;
+      max-width: 760px;
+      height: 230px;
+      margin-inline: auto;
       background: #FFFFFF;
       border-radius: 0.75rem;
       overflow: hidden;
@@ -83,7 +86,16 @@
     canvas {
       display: block;
       width: 100%;
+      height: 100%;
     }
+    #symmetryCanvas, #piecewiseCanvas, #fourierMainCanvas {
+      width: 100%;
+      height: 100%;
+    }
+    @media (max-width: 640px) {
+      .canvas-container { height: 190px; }
+    }
+    .math-block { max-width: 100%; overflow-x: auto; text-align: center; }
     /* Custom Range Slider */
     input[type=range] {
       -webkit-appearance: none;
@@ -698,7 +710,7 @@
             <!-- Canvas & Live Diagnosis -->
             <div class="grid lg:grid-cols-3 gap-5 items-center">
               <div class="lg:col-span-2 canvas-container border border-slate-200 shadow-inner">
-                <canvas id="symmetryCanvas" height="300"></canvas>
+                <canvas id="symmetryCanvas" height="230"></canvas>
               </div>
               
               <!-- Live Status Box -->
@@ -813,7 +825,7 @@
 
             <div class="grid lg:grid-cols-5 gap-5 items-center">
               <div class="lg:col-span-3 canvas-container border border-slate-200">
-                <canvas id="piecewiseCanvas" height="270"></canvas>
+                <canvas id="piecewiseCanvas" height="230"></canvas>
               </div>
               <div class="lg:col-span-2 space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
                 <div class="text-xs font-bold uppercase text-navy-900">Definisi Fungsi:</div>
@@ -1114,7 +1126,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="font-bold text-navy-900 flex items-center gap-1.5">
                   <i data-lucide="line-chart" class="w-4 h-4 text-sky-600"></i>
-                  Grafik A: Superposisi Total $S_N(x)$ vs Fungsi Target $f(x)$
+                  Grafik Perbandingan: Fungsi Target $f(x)$ dan Jumlah Parsial $S_N(x)$
                 </span>
                 <div class="flex items-center gap-4">
                   <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 border-t-2 border-dashed border-slate-700 inline-block"></span> Target $f(x)$</span>
@@ -1122,21 +1134,7 @@
                 </div>
               </div>
               <div class="canvas-container border border-slate-200 shadow-inner">
-                <canvas id="fourierMainCanvas" height="310"></canvas>
-              </div>
-            </div>
-
-            <!-- Individual Harmonics Decomposition Canvas -->
-            <div class="space-y-2 pt-2">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-bold text-navy-900 flex items-center gap-1.5">
-                  <i data-lucide="layers" class="w-4 h-4 text-amber-600"></i>
-                  Grafik B: Dekomposisi Komponen Harmonik Individu ($n = 1, 2, 3, \dots$)
-                </span>
-                <span class="text-slate-500">Menampilkan hingga 5 harmonik aktif pertama yang membentuk sinyal di atas</span>
-              </div>
-              <div class="canvas-container border border-slate-200 bg-slate-50">
-                <canvas id="fourierHarmonicsCanvas" height="200"></canvas>
+                <canvas id="fourierMainCanvas" height="230"></canvas>
               </div>
             </div>
 
@@ -1242,20 +1240,11 @@
           </div>
           <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm">
             <ol class="list-decimal pl-5 space-y-4 text-sm text-slate-700 leading-relaxed">
-              <li>Boas, M. L. (2006). <i>Mathematical Methods in the Physical Sciences</i> (3rd ed.). John Wiley & Sons, Inc.</li>
-              <li>Feziyasti, A., Putra, A., Hidayati, &amp; Sundari, P. D. (2024). Pengembangan e-modul fisika berbasis model problem based learning materi getaran harmonis sederhana. <i>Jurnal Pendidikan Fisika, 12</i>(1), 32–38.</li>
-              <li>Frensius, Silalahi, E. M., &amp; Purba, R. (2023). Analisa deret Fourier harmonisa yang dihasilkan komputer dan laptop menggunakan simulasi Matlab/Simulink. <i>Lektrokom: Jurnal Ilmiah Program Studi Teknik Elektro, 6</i>(2), 62–74.</li>
-              <li>Nagle, R. K., Saff, E. B., &amp; Snider, A. D. (2018). <i>Fundamentals of Differential Equations and Boundary Value Problems</i> (7th ed.). Pearson.</li>
-              <li>Nurlaila. (2021). Pemahaman konsep Deret Fourier dalam penguasaan mata kuliah Teknik Radio. <i>LENTERA KARYA: Jurnal Ilmiah Pendidikan, Sejarah, dan Humaniora, 5</i>(5), 13–19.</li>
-              <li>Pratidhina, E. F. (2025). Using Desmos for visualizing Fourier series in a mathematical physics course. <i>Revista Mexicana de Física E, 22</i>(2), 020204, 1–13.</li>
-              <li>Purwaningsih, S., Azizahwati, A., &amp; Sahal, M. (2023). Pengembangan e-modul pembelajaran fisika berbasis problem solving berbantuan virtual lab PhET pada materi gerak parabola. <i>Quantum: Jurnal Inovasi Pendidikan Sains, 14</i>(1), 120–129.</li>
-              <li>Ramadhanti, A., Astalini, &amp; Darmaji. (2022). Analisis kebutuhan mahasiswa terhadap penggunaan e-modul pada perkuliahan Fisika Matematika I materi vektor. <i>Jurnal Pendidikan MIPA, 12</i>(1), 13–19.</li>
-              <li>Simamora, N. N., Astalini, &amp; Darmaji. (2022). Analisis kebutuhan mahasiswa terhadap e-modul Fisika Matematika. <i>Jurnal Pendidikan MIPA, 12</i>(1), 1–7.</li>
-              <li>Sulur. (2021). <i>Bahan Ajar Fisika Matematika II</i>. Media Nusa Creative.</li>
-              <li>Wulandari, M., Astalini, &amp; Darmaji. (2021). Analisis kebutuhan mahasiswa terhadap pengembangan e-modul Fisika Matematika I di Program Studi Pendidikan Fisika FKIP Universitas Jambi. <i>Jurnal Pendidikan MIPA, 11</i>(2), 23–28.</li>
+              <li>Boas, M. L. (2006). <i>Mathematical Methods in the Physical Sciences</i> (3rd ed.). John Wiley &amp; Sons, Inc.</li>
             </ol>
+            <p class="mt-4 text-xs text-slate-500">Rujukan utama untuk konsep fungsi periodik, koefisien, bentuk trigonometri, dan penerapan Deret Fourier dalam materi ini.</p>
           </div>
-          <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900 leading-relaxed"><strong>Catatan akademik:</strong> Pastikan kembali kelengkapan metadata, ejaan nama penulis, volume, nomor, halaman, dan tautan/DOI setiap artikel sebelum E-Modul dipublikasikan.</div>
+
         </section>
 
         <!-- BOTTOM PREV / NEXT NAVIGATION -->
@@ -1283,6 +1272,21 @@
   <!-- JAVASCRIPT LOGIC: NAVIGATION, KATEX, CANVASES & QUIZ      -->
   <!-- ========================================================= -->
   <script>
+    // Render every supported math delimiter consistently, including dynamically updated content.
+    function renderModuleMath(root = document.body) {
+      if (!window.renderMathInElement) return;
+      window.renderMathInElement(root, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: 'ignore'
+      });
+    }
+
     // 1. SECTION & NAVIGATION STATE
     const sections = [
       { id: 'beranda', title: 'Deret Fourier & Representasi Fungsi Periodik', breadcrumb: 'Pendahuluan & Peta Konsep' },
@@ -1375,12 +1379,12 @@
     function setupHiDPICanvas(canvas) {
       const dpr = window.devicePixelRatio || 1;
       const rect = canvas.getBoundingClientRect();
-      const width = rect.width || canvas.parentElement.clientWidth || 600;
-      const height = parseInt(canvas.getAttribute('height')) || 300;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
+      const width = Math.max(280, rect.width || canvas.parentElement.clientWidth || 600);
+      const height = Math.max(160, rect.height || parseInt(canvas.getAttribute('height')) || 230);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
       const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       return { ctx, width, height };
     }
 
@@ -1562,10 +1566,8 @@
       const item = piecewiseExamples[idx];
       document.getElementById('pwDefBox').innerHTML = item.defTex;
       document.getElementById('pwIntBox').innerHTML = item.intTex;
-      if (window.renderMathInElement) {
-        renderMathInElement(document.getElementById('pwDefBox'));
-        renderMathInElement(document.getElementById('pwIntBox'));
-      }
+      renderModuleMath(document.getElementById('pwDefBox'));
+      renderModuleMath(document.getElementById('pwIntBox'));
       drawPiecewiseCanvas();
     }
 
@@ -1739,7 +1741,7 @@
       const note = document.getElementById('fourierPhysicsNote');
 
       if (waveType === 'square') {
-        eqDisplay.innerHTML = `$$S_{${N}}(x) = \\frac{4}{\\pi} \\sum_{n=1,3,5}^{${N}} \\frac{1}{n}\\sin(nx)$$`;
+        eqDisplay.innerHTML = `$$S_{${N}}(x)=\\frac{4}{\\pi}\\sum_{k=0}^{\\lfloor(N-1)/2\\rfloor}\\frac{\\sin((2k+1)x)}{2k+1}$$`;
         badge.textContent = 'Fungsi Ganjil (Deret Sinus Ganjil)';
         note.innerHTML = '<strong>Catatan Fisika (Fenomena Gibbs):</strong> Pada Gelombang Persegi, penambahan suku $N$ membuat sisi gelombang semakin curam, namun di sekitar titik loncatan diskontinu ($x = 0, \\pm\\pi$) selalu muncul <em>overshoot</em> sekitar 9% yang disebut <strong>Fenomena Gibbs</strong>.';
       } else if (waveType === 'sawtooth') {
@@ -1747,7 +1749,7 @@
         badge.textContent = 'Fungsi Ganjil (Semua Harmonik Sinus)';
         note.innerHTML = '<strong>Catatan Fisika (Akustik Instrumen Gesek):</strong> Gelombang gigi gergaji mengandung seluruh harmonik bilangan bulat ($n=1,2,3,\\dots$) dengan amplitudo meluruh $1/n$, menjadi ciri khas gelombang akustik senar biola yang digesek.';
       } else if (waveType === 'triangle') {
-        eqDisplay.innerHTML = `$$S_{${N}}(x) = \\frac{8}{\\pi^2} \\sum_{n=1,3,5}^{${N}} \\frac{1}{n^2}\\cos(nx)$$`;
+        eqDisplay.innerHTML = `$$S_{${N}}(x)=\\frac{8}{\\pi^2}\\sum_{k=0}^{\\lfloor(N-1)/2\\rfloor}\\frac{\\cos((2k+1)x)}{(2k+1)^2}$$`;
         badge.textContent = 'Fungsi Genap (Deret Kosinus Cepat)';
         note.innerHTML = '<strong>Catatan Fisika (Konvergensi Cepat $1/n^2$):</strong> Karena Gelombang Segitiga bersifat kontinu (tidak ada lompatan vertikal), koefisiennya meluruh sangat cepat sebesar $1/n^2$. Bahkan pada $N=5$ saja kurva sudah tampak sangat mulus!';
       } else {
@@ -1756,15 +1758,12 @@
         note.innerHTML = '<strong>Catatan Fisika (Rangkaian Penyearah Dioda):</strong> Mengubah sinyal AC $\\sin(x)$ menjadi sinyal searah $|\\sin(x)|$ menghasilkan suku rata-rata DC $\\frac{a_0}{2} = \\frac{2}{\\pi} \\approx 0,637$ yang digunakan pada adaptor daya elektronik.';
       }
 
-      if (window.renderMathInElement) {
-        renderMathInElement(eqDisplay);
-        renderMathInElement(note);
-      }
+      renderModuleMath(eqDisplay);
+      renderModuleMath(note);
 
       // Draw Main Canvas
       const mainCanvas = document.getElementById('fourierMainCanvas');
-      const harmCanvas = document.getElementById('fourierHarmonicsCanvas');
-      if (!mainCanvas || !harmCanvas) return;
+      if (!mainCanvas) return;
 
       const { ctx, width, height } = setupHiDPICanvas(mainCanvas);
       ctx.clearRect(0, 0, width, height);
@@ -1829,37 +1828,7 @@
       }
       ctx.stroke();
 
-      // Draw Harmonics Decomposition Canvas
-      const hSetup = setupHiDPICanvas(harmCanvas);
-      const hCtx = hSetup.ctx, hW = hSetup.width, hH = hSetup.height;
-      hCtx.clearRect(0, 0, hW, hH);
 
-      hCtx.strokeStyle = '#CBD5E1';
-      hCtx.lineWidth = 1;
-      hCtx.beginPath(); hCtx.moveTo(0, hH / 2); hCtx.lineTo(hW, hH / 2); hCtx.stroke();
-
-      const palette = ['#EF4444', '#F59E0B', '#10B981', '#8B5CF6', '#EC4899'];
-      const sampleData = getFourierWaveData(waveType, 0, N);
-      const count = sampleData.harmonics.length;
-
-      for (let hIdx = 0; hIdx < count; hIdx++) {
-        hCtx.strokeStyle = palette[hIdx % palette.length];
-        hCtx.lineWidth = 2;
-        hCtx.beginPath();
-        for (let px = 0; px <= hW; px += 2) {
-          const x = xMin + (px / hW) * (xMax - xMin);
-          const d = getFourierWaveData(waveType, x, N);
-          const val = d.harmonics[hIdx] ? d.harmonics[hIdx].val : 0;
-          const py = (hH / 2) - (val / 1.4) * (hH / 2 - 12);
-          px === 0 ? hCtx.moveTo(px, py) : hCtx.lineTo(px, py);
-        }
-        hCtx.stroke();
-
-        // Legend pill
-        hCtx.fillStyle = palette[hIdx % palette.length];
-        hCtx.font = 'bold 11px JetBrains Mono, monospace';
-        hCtx.fillText(sampleData.harmonics[hIdx].label, 12 + hIdx * 62, 18);
-      }
     }
 
     // =========================================================
@@ -1988,14 +1957,7 @@
       });
       document.getElementById('quizScoreDisplay').textContent = `${score} / ${quizQuestions.length}`;
 
-      if (window.renderMathInElement) {
-        renderMathInElement(container, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ]
-        });
-      }
+      renderModuleMath(container);
     }
 
     function selectQuizOption(qIdx, oIdx) {
@@ -2014,14 +1976,7 @@
       const isHidden = box.classList.contains('hidden');
       box.classList.toggle('hidden');
       btn.querySelector('span').textContent = isHidden ? 'Sembunyikan Pembahasan' : 'Tampilkan Pembahasan Lengkap Step-by-Step';
-      if (isHidden && window.renderMathInElement) {
-        renderMathInElement(box, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ]
-        });
-      }
+      if (isHidden) renderModuleMath(box);
     }
 
     // =========================================================
@@ -2034,15 +1989,7 @@
     });
 
     window.addEventListener('load', () => {
-      if (window.renderMathInElement) {
-        renderMathInElement(document.body, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ],
-          throwOnError: false
-        });
-      }
+      renderModuleMath(document.body);
       updateSymmetrySim();
       drawPiecewiseCanvas();
       updateFourierLab();
